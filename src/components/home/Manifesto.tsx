@@ -48,11 +48,11 @@ export function Manifesto() {
 
           <ul className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
             {TRANSFORMATIONS.map((item, i) => (
-              <Reveal key={item.from} inView delay={i * 0.12} y={16} as="li" className="group flex items-center gap-5 border-t border-navy/15 py-5 last:border-b">
-                  <span className="w-28 shrink-0 font-mono text-xs uppercase tracking-[0.15em] text-navy/60">
+              <Reveal key={item.from} inView delay={i * 0.12} y={16} as="li" className="group flex flex-col gap-1.5 border-t border-navy/15 py-5 last:border-b sm:flex-row sm:items-center sm:gap-5">
+                  <span className="shrink-0 font-mono sm:w-28 text-xs uppercase tracking-[0.15em] text-navy/60">
                     {item.from}
                   </span>
-                  <span className="relative h-px flex-1 bg-navy/15">
+                  <span className="relative hidden h-px flex-1 bg-navy/15 sm:block">
                     <span className="absolute inset-y-0 left-0 w-0 bg-royal transition-all duration-700 ease-out-expo group-hover:w-full" />
                     <span className="absolute -right-0.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-royal" />
                   </span>

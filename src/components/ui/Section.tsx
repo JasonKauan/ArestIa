@@ -19,7 +19,7 @@ export function Section({
       className={cn(
         "relative",
         tone === "dark" ? "bg-navy text-mist" : "bg-mist text-navy",
-        !flush && "py-24 md:py-32",
+        !flush && "py-20 md:py-32",
         className,
       )}
       {...props}

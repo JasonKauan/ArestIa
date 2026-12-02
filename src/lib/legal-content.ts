@@ -15,7 +15,7 @@ export type LegalSection = {
   contact?: boolean;
 };
 
-export const LEGAL_UPDATED = "15 de novembro de 2026";
+export const LEGAL_UPDATED = "29 de novembro de 2026";
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
@@ -31,6 +31,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "Dados que você fornece: ao usar o formulário de contato, coletamos nome, empresa (opcional), e-mail, WhatsApp, solução de interesse e a mensagem que você escrever. Se você falar conosco por WhatsApp ou e-mail, tratamos as informações que compartilhar na conversa.",
       "Dados técnicos: como em qualquer site, a infraestrutura de hospedagem pode registrar informações técnicas de acesso, como endereço IP, tipo de navegador, data e horário, usadas para segurança e funcionamento do serviço.",
+      "Estatísticas de uso: medimos, de forma agregada e sem cookies de identificação, as páginas visitadas, o tipo de dispositivo e a velocidade de carregamento do site, para entender como ele é usado e melhorá-lo.",
     ],
   },
   {
@@ -40,6 +41,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Responder à sua mensagem e dar andamento ao contato comercial",
       "Apresentar soluções, demonstrações e propostas adequadas ao seu cenário",
       "Manter a segurança do site e prevenir abusos, como spam e excesso de requisições",
+      "Medir e melhorar o uso e o desempenho do site, de forma agregada",
       "Cumprir obrigações legais e regulatórias",
     ],
   },
@@ -47,7 +49,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "base-legal",
     title: "Bases legais",
     paragraphs: [
-      "Tratamos os dados com base no seu consentimento, ao enviar o formulário; na realização de procedimentos preliminares relacionados a um possível contrato, a pedido seu; e no legítimo interesse, para manter a segurança do site. Você pode revogar o consentimento a qualquer momento.",
+      "Tratamos os dados com base no seu consentimento, ao enviar o formulário; na realização de procedimentos preliminares relacionados a um possível contrato, a pedido seu; e no legítimo interesse, para manter a segurança do site e medir o seu uso de forma agregada. Você pode revogar o consentimento a qualquer momento.",
     ],
   },
   {
@@ -68,7 +70,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "cookies",
     title: "Cookies",
     paragraphs: [
-      "Atualmente o site não utiliza cookies de análise ou de publicidade. Se isso mudar, esta política será atualizada e, quando necessário, pediremos o seu consentimento.",
+      "O site não utiliza cookies de publicidade nem de rastreamento entre sites. As estatísticas de acesso e de desempenho são coletadas sem cookies de identificação. Se isso mudar, esta política será atualizada e, quando necessário, pediremos o seu consentimento.",
     ],
   },
   {

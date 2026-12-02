@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -6,13 +6,16 @@ import { Section } from "@/components/ui/Section";
 import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 import { PRODUCTS } from "@/lib/navigation";
 import { PRODUCT_DETAILS } from "@/lib/products";
+import { SHOWCASE } from "@/lib/showcase";
 import { AssistantDemo } from "./demos/AssistantDemo";
 import { DashboardDemo } from "./demos/DashboardDemo";
+import { Demo3D } from "./demos/Demo3D";
 import { WhatsAppDemo } from "./demos/WhatsAppDemo";
 
 function ProductCopy({ slug, index }: { slug: string; index: number }) {
   const product = PRODUCTS.find((p) => p.slug === slug)!;
   const details = PRODUCT_DETAILS[slug];
+  const example = SHOWCASE[slug];
 
   return (
     <div>
@@ -39,7 +42,7 @@ function ProductCopy({ slug, index }: { slug: string; index: number }) {
           ))}
         </ul>
       </Reveal>
-      <Reveal inView delay={0.28} className="mt-10">
+      <Reveal inView delay={0.28} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Button href={product.href} variant="secondary">
           Conhecer {product.name}
           <ArrowRight
@@ -47,6 +50,20 @@ function ProductCopy({ slug, index }: { slug: string; index: number }) {
             aria-hidden
           />
         </Button>
+        {example && (
+          <a
+            href={example.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 opacity-70 transition-opacity hover:opacity-100"
+          >
+            Veja o {example.name} no ar
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </a>
+        )}
       </Reveal>
     </div>
   );
@@ -78,7 +95,9 @@ export function Solutions() {
               <ProductCopy slug="llm-personalizado" index={0} />
             </div>
             <Reveal inView delay={0.1} className="lg:col-span-7">
-              <AssistantDemo />
+              <Demo3D baseY={-8}>
+                <AssistantDemo />
+              </Demo3D>
             </Reveal>
           </div>
         </Container>
@@ -93,7 +112,9 @@ export function Solutions() {
         <Container className="relative">
           <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
             <Reveal inView className="order-2 lg:order-1 lg:col-span-6">
-              <WhatsAppDemo />
+              <Demo3D variant="phone" tone="light" baseX={3} baseY={9} range={6}>
+                <WhatsAppDemo />
+              </Demo3D>
             </Reveal>
             <div className="order-1 lg:order-2 lg:col-span-5 lg:col-start-8">
               <ProductCopy slug="chatbot-whatsapp" index={1} />
@@ -113,7 +134,9 @@ export function Solutions() {
             <ProductCopy slug="erp" index={2} />
           </div>
           <Reveal inView>
-            <DashboardDemo />
+            <Demo3D baseX={3} baseY={0} range={2.5}>
+              <DashboardDemo />
+            </Demo3D>
           </Reveal>
           <p className="mt-5 text-center text-[13px] text-mist/55">
             Interface ilustrativa com dados fictícios. O sistema é personalizado conforme a

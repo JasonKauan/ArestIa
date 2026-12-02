@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
@@ -59,6 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           {whatsapp && <FloatingWhatsApp href={whatsapp} />}
         </Providers>
+        {/* Estatísticas de acesso e desempenho, sem cookies (precisam ser ativadas no painel da Vercel). */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

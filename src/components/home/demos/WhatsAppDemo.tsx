@@ -6,19 +6,30 @@ import { CheckCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "./DemoBadge";
 
-const SLOTS = ["10:00", "14:30", "17:00"];
 const ease = [0.16, 1, 0.3, 1] as const;
 
-function Bubble({
-  from,
-  time,
-  children,
-}: {
-  from: "me" | "bot";
-  time: string;
-  children: React.ReactNode;
-}) {
-  const mine = from === "me";
+type Msg = { id: number; from: "me" | "bot"; text: string; time: string };
+type Step = "service" | "day" | "time" | "done";
+
+// Negócio e horários fictícios, só para ilustrar o fluxo de agendamento.
+const OPTIONS: Record<Exclude<Step, "done">, string[]> = {
+  service: ["Massagem relaxante", "Limpeza de pele", "Drenagem linfática"],
+  day: ["Amanhã", "Depois de amanhã", "Sábado"],
+  time: ["10:00", "14:30", "17:00"],
+};
+
+const START: Msg[] = [
+  { id: 1, from: "me", text: "Oi! Quero agendar um horário.", time: "09:41" },
+  {
+    id: 2,
+    from: "bot",
+    text: "Olá! Sou a assistente virtual do Studio Exemplo. Qual serviço você quer agendar?",
+    time: "09:41",
+  },
+];
+
+function Bubble({ msg }: { msg: Msg }) {
+  const mine = msg.from === "me";
   return (
     <motion.div
       initial={{ opacity: 0, y: 10, scale: 0.97 }}
@@ -29,20 +40,22 @@ function Bubble({
         mine ? "self-end rounded-br-sm bg-[#d9fdd3]" : "self-start rounded-bl-sm bg-white",
       )}
     >
-      <div>{children}</div>
+      <div>{msg.text}</div>
       <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-navy/60">
-        {time}
+        {msg.time}
         {mine && <CheckCheck className="size-3.5 text-[#53bdeb]" aria-hidden />}
       </div>
     </motion.div>
   );
 }
 
-/** Conversa estilo mensageiro: cliente pede um horário, o assistente oferece opções e confirma. */
+/** Conversa estilo mensageiro: o cliente escolhe serviço, dia e horário e o assistente confirma. */
 export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
   const reduced = useReducedMotion();
-  const [step, setStep] = useState<"choose" | "typing" | "done">("choose");
-  const [slot, setSlot] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Msg[]>(START);
+  const [step, setStep] = useState<Step>("service");
+  const [picks, setPicks] = useState<Partial<Record<Exclude<Step, "done">, string>>>({});
+  const [typing, setTyping] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -53,20 +66,47 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
   );
 
   const choose = (value: string) => {
-    setSlot(value);
+    if (typing || step === "done") return;
+    const current = step;
+    const nextPicks = { ...picks, [current]: value };
+    setPicks(nextPicks);
+    setMessages((prev) => [...prev, { id: prev.length + 1, from: "me", text: value, time: "09:42" }]);
+
+    const reply = () => {
+      let text: string;
+      let next: Step;
+      if (current === "service") {
+        text = `${value}, ótima escolha! Para qual dia?`;
+        next = "day";
+      } else if (current === "day") {
+        text = `Tenho estes horários ${value.toLowerCase()}:`;
+        next = "time";
+      } else {
+        text = `Agendado! ${nextPicks.day} às ${value} · ${nextPicks.service}. Vou enviar um lembrete na véspera para confirmar.`;
+        next = "done";
+      }
+      setMessages((prev) => [...prev, { id: prev.length + 1, from: "bot", text, time: "09:42" }]);
+      setStep(next);
+      setTyping(false);
+    };
+
     if (reduced) {
-      setStep("done");
+      reply();
       return;
     }
-    setStep("typing");
-    timer.current = setTimeout(() => setStep("done"), 1200);
+    setTyping(true);
+    timer.current = setTimeout(reply, 1000);
   };
 
   const reset = () => {
     if (timer.current) clearTimeout(timer.current);
-    setSlot(null);
-    setStep("choose");
+    setMessages(START);
+    setStep("service");
+    setPicks({});
+    setTyping(false);
   };
+
+  const options = step === "done" ? null : OPTIONS[step];
 
   return (
     <div className="mx-auto w-full max-w-sm">
@@ -86,48 +126,14 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
         </div>
 
         <div
-          className="flex h-[26rem] flex-col gap-3 overflow-hidden px-4 py-5"
+          className="flex h-[30rem] flex-col justify-end gap-3 overflow-hidden px-4 py-5 [mask-image:linear-gradient(to_bottom,transparent,black_10%)]"
           aria-live="polite"
         >
-          <Bubble from="me" time="09:41">
-            Oi! Quero agendar uma massagem relaxante.
-          </Bubble>
-          <Bubble from="bot" time="09:41">
-            Olá! Sou a assistente virtual do Studio Exemplo. Para a massagem relaxante (60 min),
-            tenho estes horários amanhã:
-          </Bubble>
+          {messages.map((msg) => (
+            <Bubble key={msg.id} msg={msg} />
+          ))}
 
-          <AnimatePresence mode="wait">
-            {step === "choose" && (
-              <motion.div
-                key="slots"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.35, ease }}
-                className="flex flex-wrap gap-2 self-start"
-              >
-                {SLOTS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => choose(s)}
-                    className="rounded-full border border-royal/30 bg-white px-4 py-2 font-mono text-sm text-royal transition-all duration-200 hover:border-royal hover:bg-royal hover:text-mist active:scale-95"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {slot && (
-            <Bubble from="me" time="09:42">
-              {slot}, por favor.
-            </Bubble>
-          )}
-
-          {step === "typing" && (
+          {typing && (
             <div
               className="flex w-14 items-center justify-center gap-1 self-start rounded-2xl rounded-bl-sm bg-white py-3.5 shadow-sm"
               aria-label="Assistente digitando"
@@ -142,21 +148,34 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
             </div>
           )}
 
-          {step === "done" && slot && (
-            <Bubble from="bot" time="09:42">
-              Agendado! Amanhã às {slot} · Massagem relaxante (60 min). Vou enviar um lembrete
-              na véspera para confirmar.
-            </Bubble>
-          )}
+          <AnimatePresence mode="wait">
+            {options && !typing && (
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.35, ease }}
+                className="flex flex-wrap gap-2 self-start"
+              >
+                {options.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => choose(option)}
+                    className="rounded-full border border-royal/30 bg-white px-4 py-2 text-sm text-royal transition-all duration-200 hover:border-royal hover:bg-royal hover:text-mist active:scale-95"
+                  >
+                    {option}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       <div className="mt-4 h-6 text-center">
-        {step === "choose" ? (
-          <p className={cn("text-[13px]", onDark ? "text-mist/55" : "text-navy/60")}>
-            Toque em um horário para testar.
-          </p>
-        ) : (
+        {step === "done" ? (
           <button
             type="button"
             onClick={reset}
@@ -167,6 +186,10 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
           >
             Reiniciar demonstração
           </button>
+        ) : (
+          <p className={cn("text-[13px]", onDark ? "text-mist/55" : "text-navy/60")}>
+            Toque em uma opção para testar.
+          </p>
         )}
       </div>
     </div>

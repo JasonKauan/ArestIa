@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { FileText, Lock } from "lucide-react";
+import { ArrowUp, FileText, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DemoFrame } from "./DemoFrame";
 
-type QA = { question: string; answer: string; sources: string[] };
+type QA = { question: string; answer: string; sources: string[]; keywords: string[] };
+type Turn = { question: string; answer: string; sources: string[] };
 
 // Conteúdo fictício, apenas para ilustrar o comportamento do assistente.
 const QAS: QA[] = [
@@ -16,32 +17,54 @@ const QAS: QA[] = [
     answer:
       "Cancelamentos com mais de 7 dias de antecedência são reembolsados integralmente em até 10 dias úteis. Entre 7 e 2 dias, o reembolso é de 50%.",
     sources: ["Política de cancelamento.pdf · p. 3", "Manual de atendimento.docx · §4.2"],
+    keywords: ["reembols", "cancel", "estorno", "devolu"],
   },
   {
     question: "Como funciona o check-in antecipado?",
     answer:
       "O check-in antecipado depende de disponibilidade e pode ter taxa adicional. A recepção confirma a liberação até as 10h do dia da chegada.",
     sources: ["Procedimentos da recepção.pdf · p. 8"],
+    keywords: ["check-in", "checkin", "check in", "antecipad", "chegada", "recepcao"],
   },
   {
     question: "Quem aprova compras acima de R$ 5 mil?",
     answer:
       "Pedidos acima de R$ 5.000 precisam da aprovação do gerente da área e do financeiro antes de seguirem para o fornecedor.",
     sources: ["Política de compras.pdf · p. 2", "Alçadas de aprovação.xlsx"],
+    keywords: ["compra", "aprova", "alcada", "fornecedor", "5 mil", "5000", "pedido"],
   },
 ];
+
+const FALLBACK =
+  "Nesta demonstração eu só conheço três documentos de exemplo: política de cancelamento, procedimentos da recepção e política de compras. Em um projeto real, o assistente consulta a documentação da sua empresa.";
+
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+/** Procura, por palavras-chave, qual resposta de exemplo combina com o que foi digitado. */
+function answerFor(text: string): Turn {
+  const t = normalize(text);
+  const hit = QAS.find((qa) => qa.keywords.some((k) => t.includes(k)));
+  return hit
+    ? { question: text, answer: hit.answer, sources: hit.sources }
+    : { question: text, answer: FALLBACK, sources: [] };
+}
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export function AssistantDemo() {
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const [turn, setTurn] = useState<Turn>(QAS[0]);
+  const [turnId, setTurnId] = useState(0);
   const [phase, setPhase] = useState<"thinking" | "typing">("typing");
   const [chars, setChars] = useState(QAS[0].answer.length);
+  const [draft, setDraft] = useState("");
 
-  const current = QAS[index];
   const status: "thinking" | "typing" | "done" =
-    phase === "typing" && chars >= current.answer.length ? "done" : phase;
+    phase === "typing" && chars >= turn.answer.length ? "done" : phase;
 
   useEffect(() => {
     if (status === "thinking") {
@@ -49,23 +72,29 @@ export function AssistantDemo() {
       return () => clearTimeout(t);
     }
     if (status === "typing") {
-      const t = setTimeout(
-        () => setChars((c) => Math.min(c + 2, current.answer.length)),
-        24,
-      );
+      const t = setTimeout(() => setChars((c) => Math.min(c + 2, turn.answer.length)), 24);
       return () => clearTimeout(t);
     }
-  }, [status, chars, current.answer.length]);
+  }, [status, chars, turn.answer.length]);
 
-  const ask = (i: number) => {
-    setIndex(i);
+  const ask = (next: Turn) => {
+    setTurn(next);
+    setTurnId((n) => n + 1);
     if (reduced) {
       setPhase("typing");
-      setChars(QAS[i].answer.length);
+      setChars(next.answer.length);
       return;
     }
     setPhase("thinking");
     setChars(0);
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    ask(answerFor(text));
+    setDraft("");
   };
 
   return (
@@ -84,13 +113,13 @@ export function AssistantDemo() {
     >
       <div className="flex min-h-[21rem] flex-col gap-5 p-5 sm:p-6" aria-live="polite">
         <motion.div
-          key={`q-${index}`}
+          key={`q-${turnId}`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease }}
           className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-royal px-4 py-3 text-sm leading-relaxed text-mist"
         >
-          {current.question}
+          {turn.question}
         </motion.div>
 
         <div className="flex gap-3">
@@ -113,7 +142,7 @@ export function AssistantDemo() {
               </p>
             ) : (
               <p>
-                {current.answer.slice(0, chars)}
+                {turn.answer.slice(0, chars)}
                 {status === "typing" && (
                   <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-cyan" />
                 )}
@@ -121,7 +150,7 @@ export function AssistantDemo() {
             )}
 
             <AnimatePresence>
-              {status === "done" && (
+              {status === "done" && turn.sources.length > 0 && (
                 <motion.ul
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -129,7 +158,7 @@ export function AssistantDemo() {
                   className="mt-4 flex flex-wrap gap-2"
                   aria-label="Fontes consultadas"
                 >
-                  {current.sources.map((source) => (
+                  {turn.sources.map((source) => (
                     <li
                       key={source}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-mist/10 bg-mist/[0.04] px-2.5 py-1.5 font-mono text-[11px] text-mist/65"
@@ -146,19 +175,42 @@ export function AssistantDemo() {
       </div>
 
       <div className="border-t border-mist/10 px-5 py-4 sm:px-6">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-mist/55">
-          Experimente perguntar
+        <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-mist/15 bg-mist/[0.04] py-1.5 pl-5 pr-1.5 transition-colors focus-within:border-cyan/60">
+          <label htmlFor="assistant-demo-input" className="sr-only">
+            Pergunte algo sobre os documentos de exemplo
+          </label>
+          <input
+            id="assistant-demo-input"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={120}
+            autoComplete="off"
+            placeholder="Pergunte algo sobre os documentos…"
+            className="min-w-0 flex-1 bg-transparent text-sm text-mist placeholder:text-mist/50 focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label="Enviar pergunta"
+            disabled={!draft.trim()}
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-cyan text-navy transition-opacity duration-200 disabled:opacity-30"
+          >
+            <ArrowUp className="size-4" aria-hidden />
+          </button>
+        </form>
+
+        <p className="mb-3 mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-mist/55">
+          Ou experimente
         </p>
         <div className="flex flex-wrap gap-2">
-          {QAS.map((qa, i) => (
+          {QAS.map((qa) => (
             <button
               key={qa.question}
               type="button"
-              aria-pressed={i === index}
-              onClick={() => ask(i)}
+              aria-pressed={turn.question === qa.question}
+              onClick={() => ask({ question: qa.question, answer: qa.answer, sources: qa.sources })}
               className={cn(
                 "rounded-full border px-3.5 py-2 text-left text-[13px] transition-colors duration-200 active:scale-[0.98]",
-                i === index
+                turn.question === qa.question
                   ? "border-cyan/60 bg-cyan/10 text-mist"
                   : "border-mist/15 text-mist/65 hover:border-mist/40 hover:text-mist",
               )}

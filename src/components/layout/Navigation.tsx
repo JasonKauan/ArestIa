@@ -9,7 +9,7 @@ import { MAIN_NAV, PRODUCTS, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "relative rounded-full px-4 py-2 text-sm text-mist/70 transition-colors duration-200 hover:text-mist";
+  "relative rounded-full px-3 py-2 text-sm text-mist/70 transition-colors duration-200 hover:text-mist xl:px-4";
 
 function isActive(pathname: string, item: NavItem) {
   if (item.href.includes("#")) return false;

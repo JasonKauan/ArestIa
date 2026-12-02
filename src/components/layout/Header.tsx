@@ -39,7 +39,7 @@ export function Header() {
         <Logo className="relative z-[60]" />
         <Navigation />
         <div className="flex items-center gap-3">
-          <Button href={DEMO_HREF} className="hidden lg:inline-flex">
+          <Button href={DEMO_HREF} className="hidden lg:inline-flex lg:px-5 xl:px-6">
             Solicitar demonstração
           </Button>
           <MobileMenu />

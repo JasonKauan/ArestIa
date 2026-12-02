@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductBenefits } from "@/components/products/ProductBenefits";
 import { ProductCTA } from "@/components/products/ProductCTA";
@@ -12,29 +11,9 @@ import { SITE } from "@/lib/constants";
 import { DEMO_HREF, PRODUCTS } from "@/lib/navigation";
 import { PRODUCT_PAGES } from "@/lib/product-pages";
 import { PRODUCT_DETAILS } from "@/lib/products";
-import { pageMetadata } from "@/lib/seo";
 
-type Params = { params: Promise<{ slug: string }> };
-
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
-  const page = PRODUCT_PAGES[slug];
-  if (!product || !page) return {};
-
-  return pageMetadata({
-    title: `${product.name} — ${product.label}`,
-    description: page.seoDescription,
-    path: `/solucoes/${slug}`,
-  });
-}
-
-export default async function ProductPage({ params }: Params) {
-  const { slug } = await params;
+/** Corpo compartilhado das três páginas de produto (cada uma tem a sua pasta em app/solucoes/). */
+export function ProductPageView({ slug }: { slug: string }) {
   const product = PRODUCTS.find((p) => p.slug === slug);
   const page = PRODUCT_PAGES[slug];
   const details = PRODUCT_DETAILS[slug];
