@@ -38,7 +38,7 @@ export default function Home() {
   };
 
   return (
-    <main id="conteudo" className="flex-1">
+    <main id="conteudo" tabIndex={-1} className="flex-1">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}

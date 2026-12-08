@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -57,6 +57,7 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
   const [picks, setPicks] = useState<Partial<Record<Exclude<Step, "done">, string>>>({});
   const [typing, setTyping] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const restoreFocus = useRef(false);
 
   useEffect(
     () => () => {
@@ -64,6 +65,16 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
     },
     [],
   );
+
+  const focusNextChoice = useCallback((button: HTMLButtonElement | null) => {
+    if (!button || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    requestAnimationFrame(() => {
+      if (button.isConnected && document.activeElement === document.body) {
+        button.focus({ preventScroll: true });
+      }
+    });
+  }, []);
 
   const choose = (value: string) => {
     if (typing || step === "done") return;
@@ -126,6 +137,7 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
         </div>
 
         <div
+          data-tone="light"
           className={cn(
             "flex flex-col justify-end overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%)]",
             compact ? "h-48 gap-2 py-2 lg:h-72" : "h-[30rem] gap-3 py-5",
@@ -161,12 +173,16 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
                 transition={{ duration: 0.35, ease }}
                 className="flex flex-wrap gap-2 self-start"
               >
-                {options.map((option) => (
+                {options.map((option, index) => (
                   <button
                     key={option}
                     type="button"
-                    onClick={() => choose(option)}
-                    className="rounded-full border border-royal/30 bg-white px-4 py-2 text-sm text-royal transition-all duration-200 hover:border-royal hover:bg-royal hover:text-mist active:scale-95"
+                    ref={index === 0 ? focusNextChoice : undefined}
+                    onClick={(event) => {
+                      restoreFocus.current = event.currentTarget.matches(":focus-visible");
+                      choose(option);
+                    }}
+                    className="min-h-11 rounded-full border border-royal/30 bg-white px-4 py-2 text-sm text-royal transition-all duration-200 hover:border-royal hover:bg-royal hover:text-mist active:scale-95"
                   >
                     {option}
                   </button>
@@ -181,9 +197,13 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
         {step === "done" ? (
           <button
             type="button"
-            onClick={reset}
+            ref={focusNextChoice}
+            onClick={(event) => {
+              restoreFocus.current = event.currentTarget.matches(":focus-visible");
+              reset();
+            }}
             className={cn(
-              "text-[13px] underline underline-offset-4 transition-colors",
+              "inline-flex min-h-11 items-center text-[13px] underline underline-offset-4 transition-colors",
               onDark ? "text-cyan hover:text-mist" : "text-royal hover:text-navy",
             )}
           >

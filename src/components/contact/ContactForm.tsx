@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, LoaderCircle } from "lucide-react";
@@ -63,8 +63,13 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
   const params = useSearchParams();
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  useEffect(() => {
+    if (status === "success") confirmation.current?.focus();
+  }, [status]);
 
   const solutionParam = params.get("solucao");
   const defaultSolution: SolutionValue = isSolutionValue(solutionParam) ? solutionParam : "outra";
@@ -105,7 +110,9 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
       setErrors(next);
       setStatus("idle");
       const first = Object.keys(next)[0];
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      requestAnimationFrame(() => {
+        formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      });
       return;
     }
 
@@ -128,11 +135,11 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
 
   if (status === "success") {
     return (
-      <div role="status" className="flex min-h-[26rem] flex-col items-start justify-center gap-5">
+      <div className="flex min-h-[26rem] flex-col items-start justify-center gap-5">
         <span className="flex size-12 items-center justify-center rounded-full bg-navy">
           <Check className="size-6 text-cyan" aria-hidden />
         </span>
-        <h2 className="text-3xl font-semibold tracking-tight">Mensagem enviada.</h2>
+        <h2 ref={confirmation} tabIndex={-1} className="text-3xl font-semibold tracking-tight">Mensagem enviada.</h2>
         <p className="max-w-md text-base leading-relaxed text-navy/65">
           Recebemos o seu contato e vamos conversar sobre o seu cenário.
         </p>
@@ -156,7 +163,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id={id("name")} label="Nome" error={errors.name}>
-          <input {...fieldProps("name")} type="text" autoComplete="name" className={cn(inputClass, "h-12")} />
+          <input {...fieldProps("name")} type="text" autoComplete="name" required className={cn(inputClass, "h-12")} />
         </Field>
         <Field id={id("company")} label="Empresa" optional error={errors.company}>
           <input
@@ -174,6 +181,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
             {...fieldProps("email")}
             type="email"
             autoComplete="email"
+            required
             inputMode="email"
             className={cn(inputClass, "h-12")}
           />
@@ -183,6 +191,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
             {...fieldProps("whatsapp")}
             type="tel"
             autoComplete="tel"
+            required
             inputMode="tel"
             placeholder="(11) 90000-0000"
             className={cn(inputClass, "h-12")}
@@ -195,6 +204,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
           <select
             {...fieldProps("solution")}
             defaultValue={defaultSolution}
+            required
             className={cn(inputClass, "h-12 appearance-none pr-11")}
           >
             {SOLUTION_OPTIONS.map((option) => (
@@ -214,6 +224,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
         <textarea
           {...fieldProps("message")}
           rows={5}
+          required
           maxLength={2000}
           className={cn(inputClass, "min-h-32 resize-y py-3 leading-relaxed")}
         />
@@ -226,24 +237,26 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
       </div>
 
       <div>
-        <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-navy/75">
+        <div className="flex min-h-11 items-start gap-3 py-2 text-sm leading-snug text-navy/75">
           <input
             id={id("consent")}
             name="consent"
             type="checkbox"
+            required
+            aria-labelledby={`${id("consent")}-label ${id("consent")}-policy`}
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={errors.consent ? `${id("consent")}-error` : undefined}
             onChange={() => errors.consent && setErrors((prev) => ({ ...prev, consent: undefined }))}
-            className="mt-0.5 size-4 shrink-0 accent-royal"
+            className="size-6 shrink-0 accent-royal"
           />
           <span>
-            Li e concordo com a{" "}
-            <Link href="/privacidade" target="_blank" className="text-royal underline underline-offset-4">
+            <label id={`${id("consent")}-label`} htmlFor={id("consent")} className="cursor-pointer">Li e concordo com a</label>{" "}
+            <Link id={`${id("consent")}-policy`} href="/privacidade" target="_blank" className="text-royal underline underline-offset-4">
               política de privacidade
             </Link>
             .
           </span>
-        </label>
+        </div>
         {errors.consent && (
           <p id={`${id("consent")}-error`} role="alert" className="mt-2 text-[13px] text-red-700">
             {errors.consent}

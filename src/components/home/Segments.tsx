@@ -10,7 +10,7 @@ import { SegmentSpotlight } from "./SegmentSpotlight";
 
 export function Segments() {
   return (
-    <Section id="segmentos" className="overflow-hidden">
+    <Section id="segmentos" tabIndex={-1} className="overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute -left-48 bottom-0 size-[36rem] rounded-full bg-royal/20 blur-[130px]"

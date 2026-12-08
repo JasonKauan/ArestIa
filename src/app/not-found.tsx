@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main id="conteudo" className="flex-1">
+    <main id="conteudo" tabIndex={-1} className="flex-1">
       <Section flush className="flex min-h-[100svh] items-center overflow-hidden">
         <div
           aria-hidden

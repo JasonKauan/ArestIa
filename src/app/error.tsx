@@ -8,7 +8,7 @@ import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 /** Tela de erro inesperado (algo quebrou ao renderizar a página). */
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main id="conteudo" className="flex-1">
+    <main id="conteudo" tabIndex={-1} className="flex-1">
       <Section flush className="flex min-h-[100svh] items-center">
         <Container className="py-40">
           <Eyebrow>Algo deu errado</Eyebrow>

@@ -19,7 +19,7 @@ export default function ContatoPage() {
   const whatsapp = whatsappLink();
 
   return (
-    <main id="conteudo" className="flex-1">
+    <main id="conteudo" tabIndex={-1} className="flex-1">
       <Section flush className="overflow-hidden">
         <div
           aria-hidden

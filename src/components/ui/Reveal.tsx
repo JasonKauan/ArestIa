@@ -48,7 +48,7 @@ export function Reveal({ children, className, delay = 0, x = 0, y = 24, inView =
   const MotionTag = as === "li" ? motion.li : motion.div;
   return (
     <MotionTag
-      className={cn(className)}
+      className={cn("reveal-in-view", className)}
       initial={{ opacity: 0, x, y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}

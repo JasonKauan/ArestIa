@@ -16,7 +16,7 @@ type LegalDocumentProps = {
 
 export function LegalDocument({ eyebrow, title, updatedAt, sections, related }: LegalDocumentProps) {
   return (
-    <main id="conteudo" className="flex-1">
+    <main id="conteudo" tabIndex={-1} className="flex-1">
       <Section flush>
         <Container size="narrow" className="pb-16 pt-36 lg:pt-44">
           <Reveal>

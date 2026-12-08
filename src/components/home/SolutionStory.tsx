@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { motion, useInView } from "motion/react";
 import { PRODUCTS } from "@/lib/navigation";
 import { AssistantDemo } from "./demos/AssistantDemo";
@@ -17,10 +17,12 @@ export function SolutionStory({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const track = steps.current;
-    if (!track) return;
+    const preview = stage.current;
+    if (!track || !preview) return;
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (preview.querySelector(":focus-visible")) return;
       const marker = window.innerWidth >= 1024 ? window.innerHeight * 0.48 : 104;
       const sections = Array.from(track.children);
       const current = sections.findLastIndex((section) => section.getBoundingClientRect().top <= marker);
@@ -33,17 +35,28 @@ export function SolutionStory({ children }: { children: ReactNode }) {
     window.addEventListener("scroll", queueUpdate, { passive: true });
     window.addEventListener("resize", queueUpdate);
     window.addEventListener("hashchange", queueUpdate);
+    preview.addEventListener("focusout", queueUpdate);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queueUpdate);
       window.removeEventListener("resize", queueUpdate);
       window.removeEventListener("hashchange", queueUpdate);
+      preview.removeEventListener("focusout", queueUpdate);
     };
   }, []);
 
+  const revealFocusedLink = (event: FocusEvent<HTMLDivElement>) => {
+    if (window.innerWidth >= 1024 || !event.target.matches("a:focus-visible, button:focus-visible")) return;
+    const preview = stage.current?.getBoundingClientRect();
+    const target = event.target.getBoundingClientRect();
+    if (preview && target.top < preview.bottom && target.bottom > preview.top) {
+      event.target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  };
+
   return (
     <div className="solution-story">
-      <div ref={steps} className="solution-steps">{children}</div>
+      <div ref={steps} className="solution-steps" onFocusCapture={revealFocusedLink}>{children}</div>
       <div ref={stage} className="solution-stage" data-active-product={product.slug}>
         <div className="flex min-w-0 flex-col overflow-clip rounded-2xl border border-mist/15 bg-navy-soft shadow-[0_18px_55px_rgb(1_12_34/0.4)]">
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-mist/10 px-4 py-2.5 sm:px-5">

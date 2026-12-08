@@ -189,13 +189,13 @@ export function AssistantDemo({ compact = false }: { compact?: boolean }) {
             maxLength={120}
             autoComplete="off"
             placeholder="Pergunte algo sobre os documentos…"
-            className="min-w-0 flex-1 bg-transparent text-sm text-mist placeholder:text-mist/50 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base text-mist placeholder:text-mist/60 focus:outline-none sm:text-sm"
           />
           <button
             type="submit"
             aria-label="Enviar pergunta"
             disabled={!draft.trim()}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-cyan text-navy transition-opacity duration-200 disabled:opacity-30"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cyan text-navy transition-opacity duration-200 disabled:opacity-30 sm:size-9"
           >
             <ArrowUp className="size-4" aria-hidden />
           </button>

@@ -20,6 +20,7 @@ html {
   color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem; /* espaço pro header fixo ao navegar por âncora */
+  scroll-padding-bottom: 5.5rem;
 }
 
 body {
@@ -37,9 +38,18 @@ body {
 
 /* Foco visível para navegação por teclado */
 :focus-visible {
-  outline: 2px solid var(--color-cyan);
+  outline: 2px solid var(--focus-color, var(--color-cyan));
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+[data-tone="light"] { --focus-color: var(--color-royal); }
+[data-tone="dark"] { --focus-color: var(--color-cyan); }
+
+.reveal-in-view:focus-within, .reveal-load:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
 }
 
 /* Entrada da primeira dobra por CSS puro (ver components/ui/Reveal.tsx): não depende do JavaScript. */
@@ -178,6 +188,10 @@ body {
   background: var(--color-navy);
 }
 
+@media (max-width: 1023px) {
+  .solution-step :is(a, button) { scroll-margin-top: var(--preview-height); }
+}
+
 @media (min-width: 1024px) {
   .solution-story {
     --preview-height: min(72svh, 32rem);
@@ -312,6 +326,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .reveal-in-view {
+    opacity: 1 !important;
+    transform: none !important;
   }
   *,
   *::before,

@@ -146,7 +146,7 @@ export function DashboardDemo({ compact = false }: { compact?: boolean }) {
                   aria-pressed={key === period}
                   onClick={() => setPeriod(key)}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs transition-colors duration-200",
+                    "min-h-11 rounded-full px-3.5 py-1.5 text-xs transition-colors duration-200",
                     key === period ? "bg-cyan text-navy" : "text-mist/60 hover:text-mist",
                   )}
                 >
