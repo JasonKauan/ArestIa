@@ -55,12 +55,12 @@ function answerFor(text: string): Turn {
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-export function AssistantDemo() {
+export function AssistantDemo({ compact = false }: { compact?: boolean }) {
   const reduced = useReducedMotion();
   const [turn, setTurn] = useState<Turn>(QAS[0]);
   const [turnId, setTurnId] = useState(0);
   const [phase, setPhase] = useState<"thinking" | "typing">("typing");
-  const [chars, setChars] = useState(QAS[0].answer.length);
+  const [chars, setChars] = useState(compact && !reduced ? 0 : QAS[0].answer.length);
   const [draft, setDraft] = useState("");
 
   const status: "thinking" | "typing" | "done" =
@@ -72,10 +72,10 @@ export function AssistantDemo() {
       return () => clearTimeout(t);
     }
     if (status === "typing") {
-      const t = setTimeout(() => setChars((c) => Math.min(c + 2, turn.answer.length)), 24);
+      const t = setTimeout(() => setChars((c) => Math.min(c + (compact ? 3 : 2), turn.answer.length)), reduced ? 0 : 24);
       return () => clearTimeout(t);
     }
-  }, [status, chars, turn.answer.length]);
+  }, [status, chars, turn.answer.length, compact, reduced]);
 
   const ask = (next: Turn) => {
     setTurn(next);
@@ -111,22 +111,25 @@ export function AssistantDemo() {
         </span>
       }
     >
-      <div className="flex min-h-[21rem] flex-col gap-5 p-5 sm:p-6" aria-live="polite">
+      <div className={cn("flex flex-col", compact ? "min-h-40 gap-3 p-3 sm:p-4" : "min-h-[21rem] gap-5 p-5 sm:p-6")} aria-live={compact && turnId === 0 ? "off" : "polite"}>
         <motion.div
           key={`q-${turnId}`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease }}
-          className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-royal px-4 py-3 text-sm leading-relaxed text-mist"
+          className={cn(
+            "self-end rounded-2xl rounded-br-md bg-royal text-mist",
+            compact ? "max-w-[90%] px-3 py-2 text-xs leading-snug sm:text-sm" : "max-w-[85%] px-4 py-3 text-sm leading-relaxed",
+          )}
         >
           {turn.question}
         </motion.div>
 
         <div className="flex gap-3">
-          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-mist/10 bg-navy">
+          <span className={cn("mt-0.5 flex shrink-0 items-center justify-center rounded-full border border-mist/10 bg-navy", compact ? "size-6 sm:size-8" : "size-8")}>
             <Image src="/brand/arestia-mark-bold.svg" alt="" width={18} height={21} />
           </span>
-          <div className="flex-1 text-sm leading-relaxed text-mist/90">
+          <div className={cn("flex-1 leading-relaxed text-mist/90", compact ? "text-xs sm:text-sm" : "text-sm")}>
             {status === "thinking" ? (
               <p className="flex items-center gap-2 pt-1.5 text-mist/55">
                 Consultando documentos
@@ -155,7 +158,7 @@ export function AssistantDemo() {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, ease }}
-                  className="mt-4 flex flex-wrap gap-2"
+                  className={cn("mt-4 flex-wrap gap-2", compact ? "hidden lg:flex" : "flex")}
                   aria-label="Fontes consultadas"
                 >
                   {turn.sources.map((source) => (
@@ -174,7 +177,7 @@ export function AssistantDemo() {
         </div>
       </div>
 
-      <div className="border-t border-mist/10 px-5 py-4 sm:px-6">
+      <div className={cn("border-t border-mist/10", compact ? "p-2 sm:p-4" : "px-5 py-4 sm:px-6")}>
         <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-mist/15 bg-mist/[0.04] py-1.5 pl-5 pr-1.5 transition-colors focus-within:border-cyan/60">
           <label htmlFor="assistant-demo-input" className="sr-only">
             Pergunte algo sobre os documentos de exemplo
@@ -198,10 +201,10 @@ export function AssistantDemo() {
           </button>
         </form>
 
-        <p className="mb-3 mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-mist/55">
+        {!compact && <p className="mb-3 mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-mist/55">
           Ou experimente
-        </p>
-        <div className="flex flex-wrap gap-2">
+        </p>}
+        {!compact && <div className="flex flex-wrap gap-2">
           {QAS.map((qa) => (
             <button
               key={qa.question}
@@ -218,7 +221,7 @@ export function AssistantDemo() {
               {qa.question}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </DemoFrame>
   );

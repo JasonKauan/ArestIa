@@ -1,7 +1,7 @@
 /** Estrutura de navegação e dados dos produtos usados em menu, footer e páginas. */
 
-export type Product = {
-  slug: string;
+export type Product<Slug extends string = string> = {
+  slug: Slug;
   href: string;
   /** Nome comercial */
   name: string;
@@ -11,7 +11,7 @@ export type Product = {
   summary: string;
 };
 
-export const PRODUCTS: Product[] = [
+export const PRODUCTS = [
   {
     slug: "llm-personalizado",
     href: "/solucoes/llm-personalizado",
@@ -33,7 +33,9 @@ export const PRODUCTS: Product[] = [
     label: "ERP empresarial",
     summary: "Gestão integrada para decisões melhores.",
   },
-];
+] as const satisfies readonly Product[];
+
+export type ProductSlug = (typeof PRODUCTS)[number]["slug"];
 
 export type NavItem = {
   label: string;

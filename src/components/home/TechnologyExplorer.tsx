@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Reveal } from "@/components/ui/Reveal";
 import { PILLARS } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ export function TechnologyExplorer() {
         {PILLARS.map((pillar, i) => {
           const isActive = i === active;
           return (
-            <li key={pillar.title} className="border-t border-navy/15 last:border-b">
+            <Reveal key={pillar.title} inView as="li" y={12} delay={i * 0.045} className="border-t border-navy/15 last:border-b">
               <button
                 type="button"
                 aria-pressed={isActive}
@@ -84,7 +85,7 @@ export function TechnologyExplorer() {
                   </AnimatePresence>
                 </span>
               </button>
-            </li>
+            </Reveal>
           );
         })}
       </ul>

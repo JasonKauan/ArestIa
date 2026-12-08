@@ -16,7 +16,7 @@ export function DemoFrame({ title, children, aside, className }: DemoFrameProps)
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-mist/10 px-5 py-3.5">
+      <div className="demo-window-header flex items-center justify-between gap-4 border-b border-mist/10 px-5 py-3.5">
         <div className="flex min-w-0 items-center gap-2 text-sm font-medium">{title}</div>
         {aside}
       </div>

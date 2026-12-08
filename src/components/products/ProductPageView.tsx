@@ -8,12 +8,12 @@ import { ProductHero } from "@/components/products/ProductHero";
 import { ProductProblem } from "@/components/products/ProductProblem";
 import { ProductSteps } from "@/components/products/ProductSteps";
 import { SITE } from "@/lib/constants";
-import { DEMO_HREF, PRODUCTS } from "@/lib/navigation";
+import { DEMO_HREF, PRODUCTS, type ProductSlug } from "@/lib/navigation";
 import { PRODUCT_PAGES } from "@/lib/product-pages";
 import { PRODUCT_DETAILS } from "@/lib/products";
 
 /** Corpo compartilhado das três páginas de produto (cada uma tem a sua pasta em app/solucoes/). */
-export function ProductPageView({ slug }: { slug: string }) {
+export function ProductPageView({ slug }: { slug: ProductSlug }) {
   const product = PRODUCTS.find((p) => p.slug === slug);
   const page = PRODUCT_PAGES[slug];
   const details = PRODUCT_DETAILS[slug];

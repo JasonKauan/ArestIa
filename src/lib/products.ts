@@ -1,12 +1,14 @@
 /** Conteúdo institucional dos produtos (separado da apresentação). Textos fiéis ao plano do projeto. */
 
+import type { ProductSlug } from "./navigation";
+
 export type ProductDetails = {
   title: string;
   description: string;
   features: string[];
 };
 
-export const PRODUCT_DETAILS: Record<string, ProductDetails> = {
+export const PRODUCT_DETAILS: Record<ProductSlug, ProductDetails> = {
   "llm-personalizado": {
     title: "Uma inteligência que conhece o seu negócio.",
     description:

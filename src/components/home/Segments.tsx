@@ -5,6 +5,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { Eyebrow, Heading } from "@/components/ui/Typography";
 import { FEATURED_SEGMENT, OTHER_SEGMENTS } from "@/lib/home-content";
+import { SegmentRadar } from "./SegmentRadar";
+import { SegmentSpotlight } from "./SegmentSpotlight";
 
 export function Segments() {
   return (
@@ -25,31 +27,20 @@ export function Segments() {
           </Reveal>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <SegmentSpotlight className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           {/* destaque: hotelaria, em superfície clara sobre o fundo escuro */}
           <Reveal inView className="lg:col-span-7">
             <div
               data-tone="light"
-              className="relative h-full overflow-hidden rounded-3xl bg-mist p-8 text-navy md:p-12"
+              className="segment-spotlight segment-featured relative h-full overflow-hidden rounded-3xl bg-mist p-8 text-navy md:p-12"
             >
-              <svg
-                aria-hidden
-                viewBox="0 0 400 400"
-                className="pointer-events-none absolute -bottom-24 -right-24 w-[26rem] text-royal"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.18"
-              >
-                {[60, 110, 160, 210].map((r) => (
-                  <circle key={r} cx="400" cy="400" r={r} />
-                ))}
-              </svg>
+              <SegmentRadar />
 
-              <Eyebrow className="in-data-[tone=dark]:text-royal">Em destaque</Eyebrow>
-              <h3 className="mt-5 max-w-md text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
+              <Eyebrow className="relative in-data-[tone=dark]:text-royal">Em destaque</Eyebrow>
+              <h3 className="relative mt-5 max-w-md text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
                 {FEATURED_SEGMENT.name}
               </h3>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-navy/65">
+              <p className="relative mt-4 max-w-md text-base leading-relaxed text-navy/65">
                 Um segmento onde atendimento, reservas e informação precisam andar juntos.
               </p>
 
@@ -72,7 +63,7 @@ export function Segments() {
           <div className="flex flex-col lg:col-span-5 lg:col-start-8">
             <ul className="flex-1">
               {OTHER_SEGMENTS.map((segment, i) => (
-                <Reveal key={segment} inView delay={i * 0.08} y={16} as="li" className="group flex items-baseline gap-5 border-t border-mist/15 py-6 last:border-b">
+                <Reveal key={segment} inView delay={i * 0.08} y={16} as="li" className="segment-spotlight group flex items-baseline gap-5 border-t border-mist/15 py-6 last:border-b">
                     <span className="font-mono text-xs text-cyan/80">
                       {String(i + 2).padStart(2, "0")}
                     </span>
@@ -87,15 +78,15 @@ export function Segments() {
                 Seu segmento não está na lista?{" "}
                 <Link
                   href="/contato"
-                  className="inline-flex items-center gap-1 text-mist underline underline-offset-4 transition-colors hover:text-cyan"
+                  className="group inline-flex items-center gap-1 text-mist underline underline-offset-4 transition-colors hover:text-cyan"
                 >
                   Vamos conversar sobre a sua realidade
-                  <ArrowRight className="size-3.5" aria-hidden />
+                  <ArrowRight className="size-3.5 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" aria-hidden />
                 </Link>
               </p>
             </Reveal>
           </div>
-        </div>
+        </SegmentSpotlight>
       </Container>
     </Section>
   );

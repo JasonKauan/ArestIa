@@ -119,19 +119,23 @@ export function HeroVisual({ className }: { className?: string }) {
         <g transform={MARK_TRANSFORM} strokeLinecap="round" strokeLinejoin="round">
           <motion.path
             d={OUTER}
-            stroke="#123FA4"
+            stroke="#3CEBFF"
+            strokeOpacity="0.55"
             strokeWidth="3"
             vectorEffect="non-scaling-stroke"
             {...draw(0.3, 1.6)}
+            initial={false}
           />
           {INNER_LINES.map(([x1, y1, x2, y2], i) => (
             <motion.path
               key={i}
               d={`M${x1},${y1} L${x2},${y2}`}
-              stroke="#123FA4"
+              stroke="#3CEBFF"
+              strokeOpacity="0.32"
               strokeWidth="3"
               vectorEffect="non-scaling-stroke"
               {...draw(0.6 + i * 0.06, 1.2)}
+              initial={false}
             />
           ))}
           <g style={{ filter: "drop-shadow(0 0 6px rgb(60 235 255 / 0.55))" }}>
@@ -141,6 +145,7 @@ export function HeroVisual({ className }: { className?: string }) {
               strokeWidth="4"
               vectorEffect="non-scaling-stroke"
               {...draw(1.1, 1.4)}
+              initial={false}
             />
           </g>
         </g>
@@ -160,7 +165,7 @@ export function HeroVisual({ className }: { className?: string }) {
               />
 
               <motion.g
-                initial={{ opacity: 0, scale: 0.4 }}
+                initial={false}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.7 * S, delay: (2 + i * 0.12) * S, ease }}
                 style={{ transformOrigin: `${node.x}px ${node.y}px`, transformBox: "view-box" }}

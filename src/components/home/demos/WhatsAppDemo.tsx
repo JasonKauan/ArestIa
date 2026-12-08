@@ -28,13 +28,13 @@ const START: Msg[] = [
   },
 ];
 
-function Bubble({ msg }: { msg: Msg }) {
+function Bubble({ msg, delay = 0 }: { msg: Msg; delay?: number }) {
   const mine = msg.from === "me";
   return (
     <motion.div
       initial={{ opacity: 0, y: 10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.4, ease }}
+      transition={{ duration: 0.4, delay, ease }}
       className={cn(
         "max-w-[84%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug text-navy shadow-sm",
         mine ? "self-end rounded-br-sm bg-[#d9fdd3]" : "self-start rounded-bl-sm bg-white",
@@ -50,7 +50,7 @@ function Bubble({ msg }: { msg: Msg }) {
 }
 
 /** Conversa estilo mensageiro: o cliente escolhe serviço, dia e horário e o assistente confirma. */
-export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
+export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boolean; compact?: boolean }) {
   const reduced = useReducedMotion();
   const [messages, setMessages] = useState<Msg[]>(START);
   const [step, setStep] = useState<Step>("service");
@@ -110,12 +110,12 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
 
   return (
     <div className="mx-auto w-full max-w-sm">
-      <div className="mb-4 flex justify-center">
+      {!compact && <div className="mb-4 flex justify-center">
         <DemoBadge className={onDark ? undefined : "border-navy/20 text-navy/65"} />
-      </div>
+      </div>}
 
-      <div className="overflow-hidden rounded-[2rem] border border-navy/10 bg-[#e9eef4] shadow-[0_30px_80px_-30px_rgb(1_12_34/0.45)]">
-        <div className="flex items-center gap-3 bg-navy px-5 py-4 text-mist">
+      <div className="demo-window overflow-hidden rounded-[2rem] border border-navy/10 bg-[#e9eef4] shadow-[0_30px_80px_-30px_rgb(1_12_34/0.45)]">
+        <div className={cn("demo-window-header flex items-center gap-3 bg-navy px-5 text-mist", compact ? "py-2.5 lg:py-4" : "py-4")}>
           <span className="flex size-9 items-center justify-center rounded-full bg-royal font-mono text-xs">
             SE
           </span>
@@ -126,11 +126,14 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
         </div>
 
         <div
-          className="flex h-[30rem] flex-col justify-end gap-3 overflow-hidden px-4 py-5 [mask-image:linear-gradient(to_bottom,transparent,black_10%)]"
+          className={cn(
+            "flex flex-col justify-end overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%)]",
+            compact ? "h-48 gap-2 py-2 lg:h-72" : "h-[30rem] gap-3 py-5",
+          )}
           aria-live="polite"
         >
           {messages.map((msg) => (
-            <Bubble key={msg.id} msg={msg} />
+            <Bubble key={msg.id} msg={msg} delay={compact && !reduced && msg.id === 2 ? 0.28 : 0} />
           ))}
 
           {typing && (
@@ -186,7 +189,7 @@ export function WhatsAppDemo({ onDark = false }: { onDark?: boolean }) {
           >
             Reiniciar demonstração
           </button>
-        ) : (
+        ) : compact ? null : (
           <p className={cn("text-[13px]", onDark ? "text-mist/55" : "text-navy/60")}>
             Toque em uma opção para testar.
           </p>

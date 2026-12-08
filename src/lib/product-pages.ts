@@ -4,6 +4,8 @@
  * funcionalidade já pronta sem personalização — o texto descreve o que a solução se propõe a fazer.
  */
 
+import type { ProductSlug } from "./navigation";
+
 export type ProductPage = {
   seoDescription: string;
   problem: { title: string; text: string; points: string[] };
@@ -20,7 +22,7 @@ const COMMON_FAQ_TIMELINE = {
   a: "Depende do escopo, das integrações e do volume de informações envolvidas. Começamos entendendo a sua operação e, a partir daí, apresentamos uma proposta com prazos e valores.",
 };
 
-export const PRODUCT_PAGES: Record<string, ProductPage> = {
+export const PRODUCT_PAGES: Record<ProductSlug, ProductPage> = {
   "llm-personalizado": {
     seoDescription:
       "ArestIA AI: assistentes inteligentes personalizados que consultam documentos e bases de conhecimento da sua empresa para responder perguntas e apoiar decisões.",

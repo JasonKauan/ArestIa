@@ -21,8 +21,8 @@ export function pageMetadata({
     openGraph: {
       type: "website",
       locale: SITE.locale,
-      siteName: SITE.name,
-      title: `${title} | ${SITE.shortName}`,
+      siteName: SITE.brandName,
+      title: `${title} | ${SITE.brandName}`,
       description,
       url: path,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE.name} — ${SITE.slogan}` }],

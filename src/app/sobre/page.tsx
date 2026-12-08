@@ -5,14 +5,15 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
+import { SITE } from "@/lib/constants";
 import { DIFFERENTIALS } from "@/lib/home-content";
 import { PRODUCTS } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Sobre a ArestIA",
+  title: "Sobre nós",
   description:
-    "A ArestIA é uma empresa brasileira de tecnologia especializada em inteligência artificial, desenvolvimento de software e soluções empresariais.",
+    `A ${SITE.brandName} é uma empresa brasileira de tecnologia especializada em inteligência artificial e desenvolvimento de software empresarial.`,
   path: "/sobre",
 });
 
@@ -27,7 +28,7 @@ export default function SobrePage() {
         <Container className="relative pb-24 pt-36 lg:pb-32 lg:pt-44">
           <div className="max-w-3xl">
             <Reveal>
-              <Eyebrow>Sobre a ArestIA</Eyebrow>
+              <Eyebrow>Sobre a {SITE.brandName}</Eyebrow>
             </Reveal>
             <Reveal delay={0.1} className="mt-6">
               <Heading as="h1" level="h1" className="text-balance">
@@ -36,7 +37,7 @@ export default function SobrePage() {
             </Reveal>
             <Reveal delay={0.2} className="mt-7">
               <Text size="lead">
-                A ArestIA é uma empresa brasileira de tecnologia especializada em inteligência
+                A {SITE.brandName} é uma empresa brasileira de tecnologia especializada em inteligência
                 artificial, desenvolvimento de software e soluções empresariais.
               </Text>
             </Reveal>

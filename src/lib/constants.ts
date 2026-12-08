@@ -6,11 +6,12 @@
 
 export const SITE = {
   name: "ArestIA Tecnologia",
+  brandName: "ArestIA Tech",
   shortName: "ArestIA",
   positioning: "Inteligência Artificial & Sistemas",
   slogan: "Inteligência que constrói soluções.",
   description:
-    "Desenvolvemos soluções inteligentes que conectam IA, automação e gestão empresarial para levar sua operação a um novo nível.",
+    "ArestIA Tech desenvolve soluções de inteligência artificial, automação para WhatsApp e sistemas de gestão empresarial.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://arestiatech.com.br",
   locale: "pt_BR",
 } as const;

@@ -3,46 +3,42 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
-import { PRODUCTS } from "@/lib/navigation";
-import { PRODUCT_DETAILS } from "@/lib/products";
+import { Heading, Text } from "@/components/ui/Typography";
+import { PRODUCTS, type ProductSlug } from "@/lib/navigation";
 import { SHOWCASE } from "@/lib/showcase";
-import { AssistantDemo } from "./demos/AssistantDemo";
-import { DashboardDemo } from "./demos/DashboardDemo";
-import { Demo3D } from "./demos/Demo3D";
-import { WhatsAppDemo } from "./demos/WhatsAppDemo";
 
-function ProductCopy({ slug, index }: { slug: string; index: number }) {
+import { SolutionStory } from "./SolutionStory";
+
+const homeCopy = {
+  "llm-personalizado": {
+    title: "Respostas a partir dos documentos da empresa",
+    description: "Consulte manuais, políticas e bases internas em um assistente de IA preparado para a rotina da sua equipe.",
+  },
+  "chatbot-whatsapp": {
+    title: "Agendamento direto no WhatsApp",
+    description: "O cliente consulta horários, confirma a reserva e recebe lembretes pela conversa. Experimente o fluxo na demonstração.",
+  },
+  erp: {
+    title: "Gestão da operação em um só sistema",
+    description: "Reúna cadastros, operações e financeiro em um ERP adaptado ao seu negócio.",
+  },
+} satisfies Record<ProductSlug, { title: string; description: string }>;
+
+function ProductCopy({ slug }: { slug: ProductSlug }) {
   const product = PRODUCTS.find((p) => p.slug === slug)!;
-  const details = PRODUCT_DETAILS[slug];
+  const details = homeCopy[slug];
   const example = SHOWCASE[slug];
 
   return (
-    <div>
-      <Reveal inView>
-        <Eyebrow>
-          {String(index + 1).padStart(2, "0")} — {product.name}
-        </Eyebrow>
-      </Reveal>
-      <Reveal inView delay={0.08} className="mt-5">
-        <Heading as="h3" level="h2" className="text-balance">
+    <Reveal inView y={14} className="max-w-xl">
+      <div>
+        <p className="text-sm font-medium text-royal in-data-[tone=dark]:text-cyan">{product.name}</p>
+        <Heading as="h3" level="h2" className="mt-3 text-balance">
           {details.title}
         </Heading>
-      </Reveal>
-      <Reveal inView delay={0.16} className="mt-6">
-        <Text size="lead">{details.description}</Text>
-      </Reveal>
-      <Reveal inView delay={0.22} className="mt-8">
-        <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {details.features.map((feature) => (
-            <li key={feature} className="flex items-start gap-3 text-sm leading-snug opacity-80">
-              <span className="mt-[0.45rem] h-px w-4 shrink-0 bg-royal in-data-[tone=dark]:bg-cyan" />
-              {feature}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-      <Reveal inView delay={0.28} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+      </div>
+      <Text size="lead" className="mt-5">{details.description}</Text>
+      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Button href={product.href} variant="secondary">
           Conhecer {product.name}
           <ArrowRight
@@ -57,93 +53,36 @@ function ProductCopy({ slug, index }: { slug: string; index: number }) {
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 opacity-70 transition-opacity hover:opacity-100"
           >
-            Veja o {example.name} no ar
+            Abrir {example.name}
             <ArrowUpRight
               className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               aria-hidden
             />
           </a>
         )}
-      </Reveal>
-    </div>
+      </div>
+    </Reveal>
   );
 }
 
 export function Solutions() {
   return (
-    <>
-      {/* 01 — ArestIA AI: escuro, brilho azul atrás da demo */}
-      <Section id="solucoes" className="overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-40 top-1/3 size-[42rem] rounded-full bg-royal/20 blur-[130px]"
-        />
-        <Container className="relative">
-          <div className="mb-20 max-w-3xl md:mb-28">
-            <Reveal inView>
-              <Eyebrow>Nossas soluções</Eyebrow>
-            </Reveal>
-            <Reveal inView delay={0.08} className="mt-5">
-              <Heading as="h2" level="h1" className="text-balance">
-                Soluções que conectam IA, automação e gestão.
-              </Heading>
-            </Reveal>
-          </div>
-
-          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-5">
-              <ProductCopy slug="llm-personalizado" index={0} />
-            </div>
-            <Reveal inView delay={0.1} className="lg:col-span-7">
-              <Demo3D baseY={-8}>
-                <AssistantDemo />
-              </Demo3D>
-            </Reveal>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 02 — ArestIA Automation: superfície clara, trama de pontos */}
-      <Section tone="light" className="overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle,rgb(18_63_164/0.16)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(to_left,black,transparent_65%)]"
-        />
-        <Container className="relative">
-          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
-            <Reveal inView className="order-2 lg:order-1 lg:col-span-6">
-              <Demo3D variant="phone" tone="light" baseX={3} baseY={9} range={6}>
-                <WhatsAppDemo />
-              </Demo3D>
-            </Reveal>
-            <div className="order-1 lg:order-2 lg:col-span-5 lg:col-start-8">
-              <ProductCopy slug="chatbot-whatsapp" index={1} />
-            </div>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 03 — ArestIA Systems: grade técnica, demo em largura total */}
-      <Section className="overflow-hidden bg-navy-soft">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(248_250_252/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(248_250_252/0.04)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-        />
-        <Container className="relative">
-          <div className="mb-16">
-            <ProductCopy slug="erp" index={2} />
-          </div>
-          <Reveal inView>
-            <Demo3D baseX={3} baseY={0} range={2.5}>
-              <DashboardDemo />
-            </Demo3D>
-          </Reveal>
-          <p className="mt-5 text-center text-[13px] text-mist/55">
-            Interface ilustrativa com dados fictícios. O sistema é personalizado conforme a
-            realidade de cada operação.
-          </p>
-        </Container>
-      </Section>
-    </>
+    <Section>
+      <Container>
+        <Reveal inView y={12} className="mb-10">
+          <Heading id="solucoes" tabIndex={-1} as="h2" level="h3" className="border-b border-mist/15 pb-5">
+            Demonstrações das soluções
+          </Heading>
+        </Reveal>
+        <SolutionStory>
+          {PRODUCTS.map(({ slug }) => (
+            <article key={slug} id={slug} tabIndex={-1} className="solution-step pb-8">
+              <ProductCopy slug={slug} />
+            </article>
+          ))}
+        </SolutionStory>
+        <p className="mt-6 text-sm text-mist/55">Demonstrações com dados fictícios.</p>
+      </Container>
+    </Section>
   );
 }

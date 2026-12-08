@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, LoaderCircle } from "lucide-react";
+import { track } from "@vercel/analytics";
 import { Button } from "@/components/ui/Button";
 import {
   SOLUTION_OPTIONS,
@@ -117,6 +118,9 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
         body: JSON.stringify(parsed.data),
       });
       setStatus(response.ok ? "success" : "error");
+      if (response.ok && !parsed.data.website) {
+        track("contact_submitted", { demo: wantsDemo, solution: parsed.data.solution });
+      }
     } catch {
       setStatus("error");
     }

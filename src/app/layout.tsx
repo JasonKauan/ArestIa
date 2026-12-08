@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ContactAnalytics } from "@/components/ContactAnalytics";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { Header } from "@/components/layout/Header";
@@ -22,15 +23,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.shortName} | ${SITE.positioning}`,
-    template: `%s | ${SITE.shortName}`,
+    default: `${SITE.brandName} | ${SITE.positioning}`,
+    template: `%s | ${SITE.brandName}`,
   },
   description: SITE.description,
   openGraph: {
     type: "website",
     locale: SITE.locale,
-    siteName: SITE.name,
-    title: `${SITE.shortName} | ${SITE.positioning}`,
+    siteName: SITE.brandName,
+    title: `${SITE.brandName} | ${SITE.positioning}`,
     description: SITE.description,
   },
 };
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Providers>
         {/* Estatísticas de acesso e desempenho, sem cookies (precisam ser ativadas no painel da Vercel). */}
         <Analytics />
+        <ContactAnalytics />
         <SpeedInsights />
       </body>
     </html>

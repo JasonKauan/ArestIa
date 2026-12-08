@@ -14,7 +14,8 @@ export function FinalCTA() {
     "/contato";
 
   return (
-    <Section className="overflow-hidden bg-royal">
+    <Section className="isolate overflow-hidden bg-royal">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_32%_85%,rgb(60_235_255/0.19),transparent_65%)]" />
       <div
         aria-hidden
         className="pointer-events-none absolute -left-72 top-1/2 size-[64rem] -translate-y-1/2 rounded-full border border-mist/10"

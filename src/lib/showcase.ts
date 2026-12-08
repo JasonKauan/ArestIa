@@ -22,7 +22,7 @@ export const SHOWCASE: Record<string, ShowcaseExample> = {
     name: "Chadbot",
     tagline: "Agendamento pelo WhatsApp",
     description:
-      "Um produto no ar que atende os clientes no WhatsApp, mostra os horários livres e marca o agendamento sozinho.",
+      "O cliente consulta os horários disponíveis e confirma a reserva no WhatsApp. O Chadbot também envia lembretes e permite cancelar ou remarcar pela conversa.",
     url: "https://bot-wtts-frontend.vercel.app/",
     features: [
       "Responde e agenda 24 horas por dia",
@@ -36,7 +36,7 @@ export const SHOWCASE: Record<string, ShowcaseExample> = {
     name: "Print3D",
     tagline: "Gestão para empresas de impressão 3D",
     description:
-      "Um sistema de gestão empresarial no ar, desenvolvido para a rotina de empresas de impressão 3D.",
+      "A operação de impressão 3D ganha um sistema de gestão próprio. O Print3D centraliza a rotina da empresa em uma aplicação feita para esse segmento.",
     url: "https://print3d-lyart.vercel.app/",
     features: [],
     screenshots: [],

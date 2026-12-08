@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { FileBarChart, LayoutDashboard, Truck, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DemoFrame } from "./DemoFrame";
@@ -66,7 +66,31 @@ const statusStyle: Record<string, string> = {
   "Em análise": "bg-royal/40 text-mist",
 };
 
-export function DashboardDemo() {
+function DashboardCount({ value, currency, reduced }: { value: number; currency: boolean; reduced: boolean }) {
+  const count = useMotionValue(0);
+  const format = currency ? brl : (amount: number) => String(Math.round(amount));
+  const displayed = useTransform(count, format);
+
+  useEffect(() => {
+    if (reduced) {
+      count.jump(value);
+      return;
+    }
+    count.jump(0);
+    const animation = animate(count, value, { duration: 0.85, ease: "easeOut" });
+    return () => animation.stop();
+  }, [count, reduced, value]);
+
+  return (
+    <>
+      <span className="sr-only">{format(value)}</span>
+      <motion.span aria-hidden>{displayed}</motion.span>
+    </>
+  );
+}
+
+export function DashboardDemo({ compact = false }: { compact?: boolean }) {
+  const reduced = useReducedMotion();
   const [period, setPeriod] = useState<PeriodKey>("30d");
   const data = PERIODS[period];
 
@@ -75,10 +99,10 @@ export function DashboardDemo() {
   const max = Math.max(...data.revenue, ...data.expenses);
 
   const kpis = [
-    { label: "Receita", value: brl(revenue), hint: data.delta },
-    { label: "Despesas", value: brl(expenses), hint: "no período" },
-    { label: "Resultado", value: brl(revenue - expenses), hint: "receita − despesas" },
-    { label: "Pedidos", value: String(data.open), hint: "em aberto" },
+    { label: "Receita", value: revenue, currency: true, hint: data.delta },
+    { label: "Despesas", value: expenses, currency: true, hint: "no período" },
+    { label: "Resultado", value: revenue - expenses, currency: true, hint: "receita − despesas" },
+    { label: "Pedidos", value: data.open, currency: false, hint: "em aberto" },
   ];
 
   return (
@@ -86,8 +110,8 @@ export function DashboardDemo() {
       title={<span className="font-medium">Painel de gestão</span>}
       className="bg-navy/90"
     >
-      <div className="grid md:grid-cols-[13rem_1fr]">
-        <nav
+      <div className={cn("grid", !compact && "md:grid-cols-[13rem_1fr]")}>
+        {!compact && <nav
           aria-label="Menu do sistema (ilustrativo)"
           className="hidden border-r border-mist/10 p-4 md:block"
         >
@@ -105,11 +129,11 @@ export function DashboardDemo() {
               </li>
             ))}
           </ul>
-        </nav>
+        </nav>}
 
-        <div className="min-w-0 p-5 sm:p-6">
+        <div className={cn("min-w-0", compact ? "p-3 sm:p-4" : "p-5 sm:p-6")}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-lg font-semibold tracking-tight">Visão geral</p>
+            <p className={cn("text-lg font-semibold tracking-tight", compact && "hidden sm:block")}>Visão geral</p>
             <div
               role="group"
               aria-label="Período"
@@ -132,17 +156,21 @@ export function DashboardDemo() {
             </div>
           </div>
 
-          <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <dl className={cn("grid grid-cols-2 lg:grid-cols-4", compact ? "mt-3 gap-2" : "mt-6 gap-3")}>
             {kpis.map((kpi) => (
-              <div key={kpi.label} className="rounded-xl border border-mist/10 bg-mist/[0.03] p-4">
+              <div key={kpi.label} className={cn("rounded-xl border border-mist/10 bg-mist/[0.03]", compact ? "p-2" : "p-4")}>
                 <dt className="text-[11px] uppercase tracking-[0.14em] text-mist/55">{kpi.label}</dt>
-                <dd className="mt-2 text-xl font-semibold tracking-tight">{kpi.value}</dd>
-                <dd className="mt-1 text-[11px] text-mist/55">{kpi.hint}</dd>
+                <dd className={cn("font-semibold tracking-tight", compact ? "mt-1 text-sm tabular-nums sm:text-base" : "mt-2 text-xl")}>
+                  {compact
+                    ? <DashboardCount value={kpi.value} currency={kpi.currency} reduced={!!reduced} />
+                    : kpi.currency ? brl(kpi.value) : kpi.value}
+                </dd>
+                {!compact && <dd className="mt-1 text-[11px] text-mist/55">{kpi.hint}</dd>}
               </div>
             ))}
           </dl>
 
-          <div className="mt-6 rounded-xl border border-mist/10 bg-mist/[0.03] p-4 sm:p-5">
+          <div className={cn("rounded-xl border border-mist/10 bg-mist/[0.03]", compact ? "mt-3 p-2 sm:p-4" : "mt-6 p-4 sm:p-5")}>
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium">Receitas e despesas</p>
               <div className="flex gap-4 text-[11px] text-mist/50">
@@ -159,19 +187,19 @@ export function DashboardDemo() {
               key={period}
               role="img"
               aria-label={`Gráfico de barras de receitas e despesas, ${data.label} (dados fictícios)`}
-              className="flex h-44 items-end gap-2 sm:gap-3"
+              className={cn("flex items-end gap-2 sm:gap-3", compact ? "h-16 sm:h-24 lg:h-36" : "h-44")}
             >
               {data.buckets.map((bucket, i) => (
                 <div key={bucket} className="flex h-full flex-1 flex-col justify-end gap-2">
                   <div className="flex flex-1 items-end justify-center gap-[3px]">
                     <motion.div
-                      initial={{ height: 0 }}
+                      initial={reduced ? false : { height: 0 }}
                       animate={{ height: `${(data.revenue[i] / max) * 100}%` }}
                       transition={{ duration: 0.7, delay: i * 0.03, ease: [0.16, 1, 0.3, 1] }}
                       className="w-full max-w-4 rounded-t bg-cyan"
                     />
                     <motion.div
-                      initial={{ height: 0 }}
+                      initial={reduced ? false : { height: 0 }}
                       animate={{ height: `${(data.expenses[i] / max) * 100}%` }}
                       transition={{ duration: 0.7, delay: i * 0.03 + 0.05, ease: [0.16, 1, 0.3, 1] }}
                       className="w-full max-w-4 rounded-t bg-royal"
@@ -183,7 +211,7 @@ export function DashboardDemo() {
             </div>
           </div>
 
-          <div
+          {!compact && <div
             className="mt-6 overflow-x-auto"
             tabIndex={0}
             role="region"
@@ -214,7 +242,7 @@ export function DashboardDemo() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
       </div>
     </DemoFrame>

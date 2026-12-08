@@ -18,7 +18,9 @@ export function Technology() {
             </Heading>
           </Reveal>
         </div>
-        <TechnologyExplorer />
+        <Reveal inView y={16}>
+          <TechnologyExplorer />
+        </Reveal>
       </Container>
     </Section>
   );

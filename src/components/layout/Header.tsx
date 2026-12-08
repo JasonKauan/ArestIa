@@ -27,11 +27,11 @@ export function Header() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header data-scrolled={scrolled || undefined} className="fixed inset-x-0 top-0 z-50">
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 -z-10 border-b border-mist/10 bg-navy/75 backdrop-blur-xl transition-opacity duration-300",
+          "absolute inset-0 -z-10 border-b border-mist/15 bg-navy/80 backdrop-blur-xl transition-opacity duration-300",
           scrolled ? "opacity-100" : "opacity-0",
         )}
       />
