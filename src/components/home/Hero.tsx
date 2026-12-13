@@ -26,7 +26,7 @@ export function Hero() {
       <Container className="relative grid flex-1 grid-cols-1 items-center pt-24 sm:grid-cols-[1.1fr_0.9fr] sm:gap-4 sm:pt-28 lg:min-h-[37rem] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pt-20">
         <Reveal y={14} className="min-w-0">
           <p className="mb-5 text-sm font-medium text-cyan">{SITE.brandName}</p>
-          <Heading aria-label={headline} as="h1" level="display" className="max-w-[15ch] text-balance text-[clamp(2.25rem,10vw,2.75rem)] leading-[1.02] tracking-[-0.06em] sm:text-[clamp(2.5rem,6vw,3.5rem)] lg:text-[clamp(3.5rem,5.3vw,5rem)] xl:text-[clamp(3.5rem,5.3vw,5rem)]">
+          <Heading aria-label={headline} as="h1" level="display" className="max-w-[15ch] text-balance text-[clamp(2.25rem,10vw,2.75rem)] leading-[1.02] tracking-[-0.04em] sm:text-[clamp(2.5rem,6vw,3.5rem)] lg:text-[clamp(3.5rem,5.3vw,5rem)] xl:text-[clamp(3.5rem,5.3vw,5rem)]">
             {headline.split(" ").map((word, index) => (
               <span key={word} aria-hidden>
                 {index > 0 && " "}
@@ -59,20 +59,26 @@ export function Hero() {
 
       <Container className="relative pb-8 lg:pb-10">
         <nav aria-label="Demonstrações das soluções">
-          <p className="mb-3 text-sm font-medium text-mist/80">Escolha uma demo para testar</p>
+          <p className="mb-3 text-sm font-medium text-mist/80">Teste as soluções</p>
           <ul className="grid grid-cols-3 divide-x divide-mist/20 border-y border-mist/20">
             {PRODUCTS.map((product) => (
               <li key={product.slug} className="min-w-0">
                 <a
                   href={`#${product.slug}`}
-                  className="group flex h-full min-h-14 items-center justify-center gap-1.5 px-1.5 py-2 text-center transition-colors hover:bg-mist/5 focus-visible:bg-mist/5 focus-visible:outline-offset-[-3px] sm:min-h-16 sm:justify-between sm:gap-3 sm:px-4 sm:py-3 sm:text-left lg:px-6"
+                  aria-label={`Testar ${demoLabels[product.slug]} de ${product.name}`}
+                  className="group flex h-full min-h-16 flex-col items-center justify-center gap-1 px-1.5 py-2 text-center transition-colors hover:bg-mist/5 focus-visible:bg-mist/5 focus-visible:outline-offset-[-3px] sm:flex-row sm:justify-between sm:gap-3 sm:px-4 sm:py-3 sm:text-left lg:px-6"
                 >
-                  <span className="min-w-0 text-xs font-medium text-mist sm:text-sm">
-                    {demoLabels[product.slug]}
+                  <span className="min-w-0 text-[13px] font-medium text-mist sm:text-sm">
+                    {product.slug === "llm-personalizado" ? (
+                      <>
+                        <span className="sm:hidden">IA</span>
+                        <span className="hidden sm:inline">{demoLabels[product.slug]}</span>
+                      </>
+                    ) : demoLabels[product.slug]}
                     <span className="mt-0.5 hidden text-xs font-normal text-mist/65 sm:block lg:text-sm">{product.name}</span>
                   </span>
                   <ArrowDown
-                    className="size-4 shrink-0 text-mist/55 transition-[color,transform] group-hover:text-cyan group-focus-visible:text-cyan motion-safe:group-hover:translate-y-0.5"
+                    className="size-4 shrink-0 text-mist/75 transition-[color,transform] group-hover:text-cyan group-focus-visible:text-cyan motion-safe:group-hover:translate-y-0.5"
                     aria-hidden
                   />
                 </a>

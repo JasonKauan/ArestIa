@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DEMO_HREF, MAIN_NAV, PRODUCTS } from "@/lib/navigation";
 
 export function MobileMenu() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDialogElement>(null);
   const panelId = useId();
@@ -50,7 +52,7 @@ export function MobileMenu() {
         ref={panel}
         aria-labelledby={`${panelId}-title`}
         onClose={() => setOpen(false)}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-navy px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-mist backdrop:bg-navy"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto scroll-pt-20 overscroll-contain bg-navy px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-mist backdrop:bg-navy"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-mist/15 bg-navy py-3.5">
           <h2 id={`${panelId}-title`} className="text-lg font-semibold">Menu</h2>
@@ -72,8 +74,9 @@ export function MobileMenu() {
               >
                 <Link
                   href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   onNavigate={close}
-                  className="flex items-center justify-between py-3.5 text-xl font-semibold tracking-tight text-mist"
+                  className="flex items-center justify-between py-3.5 text-xl font-semibold tracking-tight text-mist aria-[current=page]:text-cyan"
                 >
                   {item.label}
                   <ArrowRight className="size-5 text-mist/40" aria-hidden />
@@ -85,8 +88,9 @@ export function MobileMenu() {
                       <li key={product.slug}>
                         <Link
                           href={product.href}
+                          aria-current={pathname === product.href ? "page" : undefined}
                           onNavigate={close}
-                          className="flex min-h-11 items-center gap-3 rounded-lg py-2 text-mist/80 transition-colors hover:text-mist"
+                          className="flex min-h-11 items-center gap-3 rounded-lg py-2 text-mist/80 transition-colors hover:text-mist aria-[current=page]:text-cyan"
                         >
                           <span aria-hidden className="font-mono text-xs text-cyan/80">
                             {String(n + 1).padStart(2, "0")}

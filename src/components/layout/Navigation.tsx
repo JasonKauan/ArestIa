@@ -18,6 +18,7 @@ function isActive(pathname: string, item: NavItem) {
 
 /** Dropdown de soluções: abre no hover, no clique e no teclado. */
 function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean }) {
+  const pathname = usePathname();
   const [mode, setMode] = useState<"closed" | "hover" | "expanded">("closed");
   const open = mode !== "closed";
   const close = () => setMode("closed");
@@ -86,10 +87,11 @@ function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean })
                   <li key={product.slug}>
                     <Link
                       href={product.href}
+                      aria-current={pathname === product.href ? "page" : undefined}
                       onClick={close}
-                      className="group flex items-start gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-mist/5"
+                      className="group flex items-start gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-mist/5 focus-visible:bg-mist/5 aria-[current=page]:bg-mist/10"
                     >
-                      <span className="mt-0.5 font-mono text-xs text-cyan/80">
+                      <span aria-hidden className="mt-0.5 font-mono text-xs text-cyan/80">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="flex-1">
@@ -99,7 +101,7 @@ function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean })
                         </span>
                       </span>
                       <ArrowRight
-                        className="mt-0.5 size-4 -translate-x-1 text-cyan opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                        className="mt-0.5 size-4 -translate-x-1 text-cyan opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                         aria-hidden
                       />
                     </Link>
