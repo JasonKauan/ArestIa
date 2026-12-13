@@ -38,17 +38,10 @@ export function Hero() {
             Consulte os documentos da empresa com IA, automatize agendamentos pelo WhatsApp
             e centralize a gestão em um ERP sob medida.
           </Text>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 sm:mt-8 sm:gap-y-3">
-            <Button size="lg" href={DEMO_HREF} className="hero-shimmer relative isolate overflow-hidden px-5 sm:px-8">
+          <div className="mt-6 sm:mt-8">
+            <Button size="lg" href={DEMO_HREF} className="hero-shimmer relative isolate w-full overflow-hidden px-5 sm:w-auto sm:px-8">
               Solicitar demonstração <ArrowUpRight className="size-4" aria-hidden />
             </Button>
-            <a
-              href="#solucoes"
-              className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-mist/85 transition-colors hover:text-cyan"
-            >
-              Testar as demos
-              <ArrowDown className="size-4 transition-transform motion-safe:group-hover:translate-y-0.5" aria-hidden />
-            </a>
           </div>
         </Reveal>
 
@@ -66,6 +59,7 @@ export function Hero() {
 
       <Container className="relative pb-8 lg:pb-10">
         <nav aria-label="Demonstrações das soluções">
+          <p className="mb-3 text-sm font-medium text-mist/80">Escolha uma demo para testar</p>
           <ul className="grid grid-cols-3 divide-x divide-mist/20 border-y border-mist/20">
             {PRODUCTS.map((product) => (
               <li key={product.slug} className="min-w-0">
@@ -78,7 +72,7 @@ export function Hero() {
                     <span className="mt-0.5 hidden text-xs font-normal text-mist/65 sm:block lg:text-sm">{product.name}</span>
                   </span>
                   <ArrowDown
-                    className="hidden size-4 shrink-0 text-mist/55 transition-[color,transform] group-hover:text-cyan group-focus-visible:text-cyan motion-safe:group-hover:translate-y-0.5 sm:block"
+                    className="size-4 shrink-0 text-mist/55 transition-[color,transform] group-hover:text-cyan group-focus-visible:text-cyan motion-safe:group-hover:translate-y-0.5"
                     aria-hidden
                   />
                 </a>

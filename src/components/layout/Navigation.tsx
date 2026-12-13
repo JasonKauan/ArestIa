@@ -9,7 +9,7 @@ import { MAIN_NAV, PRODUCTS, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "relative rounded-full px-3 py-2 text-sm text-mist/70 transition-colors duration-200 hover:text-mist xl:px-4";
+  "relative inline-flex min-h-11 items-center rounded-full px-2 hover:bg-mist/5 py-2 text-sm text-mist/70 transition-colors duration-200 hover:text-mist xl:px-4";
 
 function isActive(pathname: string, item: NavItem) {
   if (item.href.includes("#")) return false;
@@ -18,14 +18,17 @@ function isActive(pathname: string, item: NavItem) {
 
 /** Dropdown de soluções: abre no hover, no clique e no teclado. */
 function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"closed" | "hover" | "expanded">("closed");
+  const open = mode !== "closed";
+  const close = () => setMode("closed");
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!wrapperRef.current?.contains(e.target as Node)) close();
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -35,22 +38,29 @@ function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean })
     <div
       ref={wrapperRef}
       className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && !open) setMode("hover");
+      }}
+      onPointerLeave={(e) => {
+        if (mode === "hover" && !e.currentTarget.querySelector("a:focus")) close();
+      }}
       onBlur={(e) => {
-        if (!wrapperRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+        if (!wrapperRef.current?.contains(e.relatedTarget as Node)) close();
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (e.key === "Escape" && open) {
+          triggerRef.current?.focus();
+          close();
+        }
       }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-haspopup="true"
-        onClick={() => setOpen((v) => !v)}
-        className={cn(linkClass, "inline-flex items-center gap-1.5", (open || active) && "text-mist")}
+        ref={triggerRef}
+        onClick={() => setMode(mode === "expanded" ? "closed" : "expanded")}
+        className={cn(linkClass, "gap-1.5", (open || active) && "text-mist")}
       >
         {item.label}
         <ChevronDown
@@ -76,15 +86,15 @@ function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean })
                   <li key={product.slug}>
                     <Link
                       href={product.href}
-                      onClick={() => setOpen(false)}
+                      onClick={close}
                       className="group flex items-start gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-mist/5"
                     >
                       <span className="mt-0.5 font-mono text-xs text-cyan/80">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="flex-1">
-                        <span className="block text-sm font-medium text-mist">{product.name}</span>
-                        <span className="block text-[13px] leading-snug text-mist/55">
+                        <span className="block text-sm font-medium text-mist">{product.label}</span>
+                        <span className="block text-[13px] leading-snug text-mist/75">
                           {product.summary}
                         </span>
                       </span>
@@ -98,7 +108,7 @@ function SolutionsDropdown({ item, active }: { item: NavItem; active: boolean })
               </ul>
               <Link
                 href={item.href}
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className="mt-1 flex items-center justify-between rounded-xl border-t border-mist/10 px-4 py-3 text-[13px] text-mist/60 transition-colors hover:text-mist"
               >
                 Ver todas as soluções
@@ -128,7 +138,7 @@ export function Navigation() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn(linkClass, active && "text-mist")}
+                  className={cn(linkClass, active && "bg-mist/10 text-mist")}
                 >
                   {item.label}
                 </Link>

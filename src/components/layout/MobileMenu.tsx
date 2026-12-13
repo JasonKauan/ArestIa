@@ -73,14 +73,14 @@ export function MobileMenu() {
                 <Link
                   href={item.href}
                   onNavigate={close}
-                  className="flex items-center justify-between py-5 text-2xl font-semibold tracking-tight text-mist"
+                  className="flex items-center justify-between py-3.5 text-xl font-semibold tracking-tight text-mist"
                 >
                   {item.label}
                   <ArrowRight className="size-5 text-mist/40" aria-hidden />
                 </Link>
 
                 {item.hasProducts && (
-                  <ul className="mb-5 -mt-1 flex flex-col gap-1 pl-1">
+                  <ul className="mb-3 -mt-1 flex flex-col gap-1 pl-1">
                     {PRODUCTS.map((product, n) => (
                       <li key={product.slug}>
                         <Link
@@ -91,7 +91,7 @@ export function MobileMenu() {
                           <span aria-hidden className="font-mono text-xs text-cyan/80">
                             {String(n + 1).padStart(2, "0")}
                           </span>
-                          <span className="text-base">{product.name}</span>
+                          <span className="text-base">{product.label}</span>
                         </Link>
                       </li>
                     ))}
@@ -102,7 +102,7 @@ export function MobileMenu() {
           </ul>
         </nav>
 
-        <div className="mt-8">
+        <div className="mt-5">
           <Button href={DEMO_HREF} size="lg" className="w-full" onNavigate={close}>
             Solicitar demonstração
           </Button>
