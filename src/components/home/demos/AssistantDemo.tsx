@@ -55,12 +55,12 @@ function answerFor(text: string): Turn {
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-export function AssistantDemo({ compact = false }: { compact?: boolean }) {
+export function AssistantDemo({ compact = false, startWithPurchase = false }: { compact?: boolean; startWithPurchase?: boolean }) {
   const reduced = useReducedMotion();
-  const [turn, setTurn] = useState<Turn>(QAS[0]);
+  const [turn, setTurn] = useState<Turn>(startWithPurchase ? QAS[2] : QAS[0]);
   const [turnId, setTurnId] = useState(0);
   const [phase, setPhase] = useState<"thinking" | "typing">("typing");
-  const [chars, setChars] = useState(compact && !reduced ? 0 : QAS[0].answer.length);
+  const [chars, setChars] = useState(compact && !reduced ? 0 : turn.answer.length);
   const [draft, setDraft] = useState("");
 
   const status: "thinking" | "typing" | "done" =
@@ -188,7 +188,7 @@ export function AssistantDemo({ compact = false }: { compact?: boolean }) {
             onChange={(e) => setDraft(e.target.value)}
             maxLength={120}
             autoComplete="off"
-            placeholder="Pergunte algo sobre os documentos…"
+            placeholder="Faça uma pergunta…"
             className="min-w-0 flex-1 bg-transparent text-base text-mist placeholder:text-mist/60 focus:outline-none sm:text-sm"
           />
           <button

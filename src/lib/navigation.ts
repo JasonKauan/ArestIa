@@ -46,7 +46,7 @@ export type NavItem = {
 
 export const MAIN_NAV: NavItem[] = [
   { label: "Soluções", href: "/solucoes", hasProducts: true },
-  { label: "Sistemas no ar", href: "/sistemas" },
+  { label: "Demonstrações", href: "/sistemas" },
   { label: "Tecnologia", href: "/tecnologia" },
   { label: "Segmentos", href: "/#segmentos" },
   { label: "Sobre", href: "/sobre" },

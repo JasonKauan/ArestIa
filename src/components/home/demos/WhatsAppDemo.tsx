@@ -50,7 +50,11 @@ function Bubble({ msg, delay = 0 }: { msg: Msg; delay?: number }) {
 }
 
 /** Conversa estilo mensageiro: o cliente escolhe serviço, dia e horário e o assistente confirma. */
-export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boolean; compact?: boolean }) {
+export function WhatsAppDemo({
+  onDark = false,
+  compact = false,
+  fitContent = false,
+}: { onDark?: boolean; compact?: boolean; fitContent?: boolean }) {
   const reduced = useReducedMotion();
   const [messages, setMessages] = useState<Msg[]>(START);
   const [step, setStep] = useState<Step>("service");
@@ -141,6 +145,7 @@ export function WhatsAppDemo({ onDark = false, compact = false }: { onDark?: boo
           className={cn(
             "flex flex-col justify-end overflow-hidden px-4 [mask-image:linear-gradient(to_bottom,transparent,black_10%)]",
             compact ? "h-48 gap-2 py-2 lg:h-72" : "h-[30rem] gap-3 py-5",
+            fitContent && "h-auto max-h-[30rem] pt-9",
           )}
           aria-live="polite"
         >
