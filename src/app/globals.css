@@ -94,9 +94,9 @@ body {
   to { transform: translate3d(12%, 9%, 0) scale(1.13); }
 }
 
-@keyframes hero-word-in {
-  from { opacity: 0; transform: translateY(0.35em); filter: blur(5px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+@keyframes type-letter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .hero-shimmer::before {
@@ -150,11 +150,19 @@ body {
   to { transform: translateX(-50%); }
 }
 
+@media (scripting: none) {
+  [data-typing] .typed-letter { animation: none; }
+  [data-position].relative { color: inherit; }
+  [data-position].relative > span { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-aurora span { animation: hero-aurora-drift 20s ease-in-out infinite alternate; }
   .hero-aurora span:nth-child(2) { animation-delay: -8s; animation-duration: 25s; }
   .hero-aurora span:nth-child(3) { animation-delay: -13s; animation-duration: 29s; }
-  .hero-word { animation: hero-word-in 650ms var(--ease-out-expo) both; }
+  .typed-letter {
+    animation: type-letter 1ms step-end backwards;
+  }
   .hero-shimmer::before { animation: hero-shimmer-pass 5s ease-in-out infinite; }
   .terms-track { animation: terms-scroll 26s linear infinite; }
   .terms-marquee:hover .terms-track, .terms-marquee[data-paused] .terms-track { animation-play-state: paused; }

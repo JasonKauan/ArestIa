@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { TypedTitle } from "@/components/ui/TypedTitle";
 import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 import { ProductHeroVisual } from "./ProductHeroVisual";
 
@@ -46,8 +47,8 @@ export function ProductHero({ slug, name, label, title, description, demoHref }:
             </Eyebrow>
           </Reveal>
           <Reveal delay={0.12} className="mt-6">
-            <Heading as="h1" level="h1" className="text-balance">
-              {title}
+            <Heading aria-label={title} as="h1" level="h1" className="text-balance">
+              <TypedTitle key={title}>{title}</TypedTitle>
             </Heading>
           </Reveal>
           <Reveal delay={0.24} className="mt-7">

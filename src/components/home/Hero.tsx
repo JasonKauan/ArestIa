@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { DecodedTitle } from "@/components/ui/DecodedTitle";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { Heading, Text } from "@/components/ui/Typography";
@@ -27,12 +28,7 @@ export function Hero() {
         <Reveal y={14} className="min-w-0">
           <p className="mb-5 text-sm font-medium text-cyan">{SITE.brandName}</p>
           <Heading aria-label={headline} as="h1" level="display" className="max-w-[15ch] text-balance text-[clamp(2.25rem,10vw,2.75rem)] leading-[1.02] tracking-[-0.04em] sm:text-[clamp(2.5rem,6vw,3.5rem)] lg:text-[clamp(3.5rem,5.3vw,5rem)] xl:text-[clamp(3.5rem,5.3vw,5rem)]">
-            {headline.split(" ").map((word, index) => (
-              <span key={word} aria-hidden>
-                {index > 0 && " "}
-                <span className="hero-word inline-block" style={{ animationDelay: `${100 + index * 95}ms` }}>{word}</span>
-              </span>
-            ))}
+            <DecodedTitle>{headline}</DecodedTitle>
           </Heading>
           <Text size="lead" className="mt-5 max-w-[43ch] text-base text-mist/80 opacity-100 sm:text-lg lg:text-xl">
             Consulte os documentos da empresa com IA, automatize agendamentos pelo WhatsApp
