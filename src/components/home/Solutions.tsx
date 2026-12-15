@@ -1,67 +1,68 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, CalendarCheck, FileText, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { Heading, Text } from "@/components/ui/Typography";
-import { PRODUCTS, type ProductSlug } from "@/lib/navigation";
-import { SHOWCASE } from "@/lib/showcase";
+import { Heading } from "@/components/ui/Typography";
+import { LAB_DEMOS, PRODUCTS, type ProductSlug } from "@/lib/navigation";
+import { SolutionGrid } from "./SolutionGrid";
 
-import { SolutionStory } from "./SolutionStory";
-
-const homeCopy = {
+const solutions = {
   "llm-personalizado": {
-    title: "Respostas a partir dos documentos da empresa",
-    description: "Consulte manuais, políticas e bases internas em um assistente de IA preparado para a rotina da sua equipe.",
+    title: "Assistente de IA",
+    description: "Encontre respostas nos manuais e nas políticas da empresa sem abrir cada documento.",
+    action: "Testar assistente",
   },
   "chatbot-whatsapp": {
-    title: "Agendamento direto no WhatsApp",
-    description: "O cliente consulta horários, confirma a reserva e recebe lembretes pela conversa. Experimente o fluxo na demonstração.",
+    title: "Agenda no WhatsApp",
+    description: "Deixe o cliente escolher um horário, confirmar a reserva e receber lembretes na conversa.",
+    action: "Testar agendamento",
   },
   erp: {
-    title: "Gestão da operação em um só sistema",
-    description: "Reúna cadastros, operações e financeiro em um ERP adaptado ao seu negócio.",
+    title: "ERP sob medida",
+    description: "Acompanhe pedidos, compare vendas por período e confira o financeiro no mesmo painel.",
+    action: "Explorar ERP",
   },
-} satisfies Record<ProductSlug, { title: string; description: string }>;
+} satisfies Record<ProductSlug, { title: string; description: string; action: string }>;
 
-function ProductCopy({ slug }: { slug: ProductSlug }) {
-  const product = PRODUCTS.find((p) => p.slug === slug)!;
-  const details = homeCopy[slug];
-  const example = SHOWCASE[slug];
-
+function Preview({ demo }: { demo: string }) {
   return (
-    <Reveal inView y={14} className="max-w-xl">
-      <div>
-        <p className="text-sm font-medium text-royal in-data-[tone=dark]:text-cyan">{product.name}</p>
-        <Heading as="h3" level="h2" className="mt-3 text-balance">
-          {details.title}
-        </Heading>
-      </div>
-      <Text size="lead" className="mt-5">{details.description}</Text>
-      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <Button href={product.href} variant="secondary">
-          Conhecer {product.name}
-          <ArrowRight
-            className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </Button>
-        {example && (
-          <a
-            href={example.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-sm underline underline-offset-4 opacity-70 transition-opacity hover:opacity-100"
-          >
-            Abrir {example.name}
-            <ArrowUpRight
-              className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </a>
+    <div aria-hidden className="relative grid h-44 place-items-center overflow-hidden border-b border-mist/10 bg-radial from-royal/45 to-navy-soft">
+      <div className="hero-grid absolute inset-0 opacity-50" />
+      <div className="relative w-56 max-w-[90%] text-sm">
+        {demo === "llm" ? (
+          <>
+            <div className="mx-auto flex w-fit items-center gap-2 rounded-t-lg border border-b-0 border-mist/20 bg-navy-soft px-4 py-2 text-xs">
+              <FileText className="size-4 text-cyan" /> Política de compras
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border border-cyan/40 bg-navy p-4">
+              <Sparkles className="size-6 text-cyan" />
+              <div data-response className="flex-1 space-y-2">
+                <div className="h-1.5 rounded bg-mist/75" />
+                <div className="h-1.5 w-4/5 rounded bg-mist/50" />
+                <div className="h-1.5 w-1/2 rounded bg-cyan/70" />
+              </div>
+            </div>
+          </>
+        ) : demo === "chatbot" ? (
+          <>
+            <div data-message className="ml-auto w-fit rounded-xl rounded-br-sm bg-royal px-4 py-3">Pode ser às 14h?</div>
+            <div data-message className="mt-3 flex w-fit items-center gap-2 rounded-xl rounded-bl-sm bg-mist px-4 py-3 text-navy">
+              <CalendarCheck className="size-4 text-royal" /> Horário confirmado!
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-mist/20 bg-navy p-4">
+            <div className="text-xs text-mist/80">Vendas da semana</div>
+            <div data-chart className="mt-3 flex h-14 items-end gap-2">
+              {[32, 55, 42, 76, 58, 84, 100].map((height) => (
+                <div key={height} style={{ height: height + "%" }} className="flex-1 rounded-t-sm bg-royal last:bg-cyan" />
+              ))}
+            </div>
+          </div>
         )}
       </div>
-    </Reveal>
+    </div>
   );
 }
 
@@ -69,19 +70,32 @@ export function Solutions() {
   return (
     <Section>
       <Container>
-        <Reveal inView y={12} className="mb-10">
-          <Heading id="solucoes" tabIndex={-1} as="h2" level="h3" className="border-b border-mist/15 pb-5">
-            Demonstrações das soluções
-          </Heading>
-        </Reveal>
-        <SolutionStory>
-          {PRODUCTS.map(({ slug }) => (
-            <article key={slug} id={slug} tabIndex={-1} className="solution-step pb-8">
-              <ProductCopy slug={slug} />
-            </article>
-          ))}
-        </SolutionStory>
-        <p className="mt-6 text-sm text-mist/55">Demonstrações com dados fictícios.</p>
+        <Heading id="solucoes" tabIndex={-1} className="mb-8">Nossas soluções</Heading>
+        <SolutionGrid>
+          {PRODUCTS.map(({ slug, name, href }) => {
+            const { title, description, action } = solutions[slug];
+            const demo = LAB_DEMOS[slug];
+            return (
+              <article key={slug} id={slug} tabIndex={-1} className="grid overflow-hidden rounded-2xl border border-mist/15 bg-navy-soft hover:border-cyan/50 hover:shadow-[0_0_32px_rgb(60_235_255/0.12)] focus-within:border-cyan/50 focus-within:shadow-[0_0_32px_rgb(60_235_255/0.12)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-300 sm:grid-cols-[40%_1fr] lg:flex lg:flex-col">
+                <div className="grid sm:items-center lg:block">
+                  <Preview demo={demo} />
+                </div>
+                <div className="flex flex-1 flex-col items-start p-5 xl:p-7">
+                  <Link href={href} className="inline-flex items-center gap-1 text-sm text-cyan hover:underline">
+                    {name} <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                  <Heading as="h3" level="h4" className="mt-3">{title}</Heading>
+                  <p className="mt-2 mb-5 text-pretty leading-relaxed text-mist/80">{description}</p>
+                  <div className="mt-auto flex w-full flex-wrap items-center gap-x-4 gap-y-2">
+                    <Button href={`/sistemas#${demo}`} variant="secondary" className="px-4">
+                      {action} <ArrowRight aria-hidden className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </SolutionGrid>
       </Container>
     </Section>
   );

@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { BookOpenText, BrainCircuit, CodeXml, Database, Network, Workflow } from "lucide-react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import { Reveal } from "@/components/ui/Reveal";
 import { PILLARS } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const icons = [BrainCircuit, BookOpenText, Workflow, Network, CodeXml, Database];
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 // Seis nós em hexágono ao redor do centro (300,300), raio 200. Valores fixos pra evitar
 // diferença de arredondamento entre servidor e navegador.
@@ -35,6 +42,34 @@ const T = "stroke 0.35s, stroke-opacity 0.35s, fill 0.35s, stroke-width 0.35s";
 
 export function TechnologyExplorer() {
   const [active, setActive] = useState(0);
+  const diagram = useRef<SVGSVGElement>(null);
+
+  useGSAP(() => {
+    const media = gsap.matchMedia(diagram);
+    media.add({
+      motion: "(prefers-reduced-motion: no-preference)",
+      desktop: "(min-width: 64rem)",
+    }, ({ conditions }) => {
+      if (!conditions?.motion || !diagram.current) return;
+      const trigger = diagram.current;
+      gsap.from("[data-node-face]", {
+        opacity: 0, scale: 0.65, transformOrigin: "center", stagger: 0.09,
+        duration: 0.45, ease: "power2.out",
+        scrollTrigger: { trigger, start: "top 85%", once: true },
+      });
+      if (!conditions.desktop) return;
+      gsap.to("[data-icon]", {
+        y: -3, duration: 2, ease: "sine.inOut",
+        stagger: { each: 0.26, repeat: -1, yoyo: true },
+        scrollTrigger: { trigger, toggleActions: "play pause resume pause" },
+      });
+      gsap.from("[data-spoke]", {
+        attr: { x2: 300, y2: 300 }, duration: 0.6, stagger: 0.09, ease: "power2.out",
+        scrollTrigger: { trigger, start: "top 85%", once: true },
+      });
+    });
+    return () => media.revert();
+  }, { scope: diagram });
 
   return (
     <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
@@ -92,7 +127,8 @@ export function TechnologyExplorer() {
 
       <div className="lg:col-span-7">
         <svg
-          viewBox="-40 40 680 520"
+          ref={diagram}
+          viewBox="-40 32 680 536"
           role="img"
           aria-label="Diagrama de conexão entre os pilares tecnológicos da ArestIA: IA e LLMs, RAG, automação, integrações, engenharia de software e dados."
           className="mx-auto h-auto w-full max-w-[40rem]"
@@ -104,6 +140,7 @@ export function TechnologyExplorer() {
           {NODES.map((n, i) => (
             <line
               key={`spoke-${i}`}
+              data-spoke
               x1="300"
               y1="300"
               x2={n.x}
@@ -129,10 +166,6 @@ export function TechnologyExplorer() {
                 strokeOpacity={on ? 0.9 : 0.16}
                 strokeWidth={on ? 2 : 1}
                 style={{ transition: T }}
-                initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 1.1, ease }}
               />
             );
           })}
@@ -144,6 +177,7 @@ export function TechnologyExplorer() {
           {/* nós */}
           {NODES.map((n, i) => {
             const isActive = i === active;
+            const Icon = icons[i];
             return (
               <g
                 key={PILLARS[i].short}
@@ -151,28 +185,24 @@ export function TechnologyExplorer() {
                 onMouseEnter={() => setActive(i)}
                 onClick={() => setActive(i)}
               >
-                <circle cx={n.x} cy={n.y} r="26" fill="transparent" />
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r="14"
-                  fill="#F8FAFC"
-                  stroke={isActive ? "#123FA4" : "#010C22"}
-                  strokeOpacity={isActive ? 1 : 0.25}
-                  strokeWidth={isActive ? 2 : 1}
-                  style={{ transition: T }}
-                />
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r={isActive ? 7 : 4.5}
-                  fill={isActive ? "#3CEBFF" : "#010C22"}
-                  stroke={isActive ? "#010C22" : "none"}
-                  strokeWidth="1.5"
-                  style={{ transition: T }}
-                />
+                <circle cx={n.x} cy={n.y} r="30" fill="transparent" />
+                <g data-node-face pointerEvents="none">
+                  <circle
+                    cx={n.x} cy={n.y} r="21"
+                    fill={isActive ? "#07163A" : "#F8FAFC"}
+                    stroke={isActive ? "#3CEBFF" : "#123FA4"}
+                    strokeOpacity={isActive ? 1 : 0.35}
+                    strokeWidth={isActive ? 2 : 1}
+                    style={{ transition: T }}
+                    className={isActive ? "lg:drop-shadow-[0_0_9px_#3cebff]" : undefined}
+                  />
+                  <g data-icon>
+                    <Icon x={n.x - 11} y={n.y - 11} size={22} strokeWidth={1.7}
+                      color={isActive ? "#3CEBFF" : "#123FA4"} />
+                  </g>
+                </g>
                 <text
-                  x={n.labelX}
+                  x={n.labelX + (n.anchor === "start" ? 10 : n.anchor === "end" ? -10 : 0)}
                   y={n.labelY}
                   textAnchor={n.anchor}
                   fill="#010C22"

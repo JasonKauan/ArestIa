@@ -1,76 +1,73 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Heading } from "@/components/ui/Typography";
-import { cn } from "@/lib/utils";
 
-function Word({
-  word,
-  range,
-  progress,
-  highlighted,
-}: {
-  word: string;
-  range: [number, number];
-  progress: MotionValue<number>;
-  highlighted: boolean;
-}) {
-  const opacity = useTransform(progress, range, [0.65, 1]);
-  const x = useTransform(progress, range, [highlighted ? 12 : 0, 0]);
-  const y = useTransform(progress, range, [highlighted ? 8 : 0, 0]);
-  return (
-    <motion.span
-      style={{ opacity, x, y }}
-      className={cn(
-        "inline-block motion-reduce:opacity-100! motion-reduce:transform-none!",
-        highlighted && "text-royal",
-      )}
-    >
-      {word}
-    </motion.span>
-  );
-}
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type ScrollWordsProps = {
-  text: string;
+  phrases: string[];
   /** Palavras (minúsculas, sem pontuação) que ganham a cor de destaque. */
   highlight?: string[];
   className?: string;
 };
 
 /** Título editorial: as palavras "acendem" uma a uma conforme a seção sobe na tela. */
-export function ScrollWords({ text, highlight = [], className }: ScrollWordsProps) {
+export function ScrollWords({ phrases, highlight = [], className }: ScrollWordsProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 0.9", "end 0.55"],
-  });
 
-  const words = text.split(" ");
+  useGSAP(() => {
+    const title = ref.current;
+    if (!title) return;
+    const media = gsap.matchMedia(title);
+    media.add({
+      motion: "(prefers-reduced-motion: no-preference)",
+      mobile: "(max-width: 47.999rem)",
+    }, ({ conditions }) => {
+      if (!conditions?.motion) return;
+      gsap.from(conditions.mobile ? "[data-phrase]" : "[data-word]", {
+        opacity: 0.56,
+        ease: "none",
+        stagger: 0.24,
+        duration: 0.46,
+        scrollTrigger: {
+          trigger: title,
+          start: "top 88%",
+          end: "bottom 56%",
+          scrub: 0.25,
+        },
+      });
+
+      const mark = title.closest("section")?.querySelector("[data-manifesto-mark]");
+      if (mark) {
+        gsap.timeline({ repeat: -1, defaults: { ease: "sine.inOut" } })
+          .to(mark, { xPercent: -4, yPercent: -4, rotation: 4, duration: 5 })
+          .to(mark, { xPercent: -2, yPercent: 2, rotation: -3, duration: 5 })
+          .to(mark, { xPercent: 0, yPercent: 0, rotation: 0, duration: 4 });
+      }
+    });
+    return () => media.revert();
+  }, { scope: ref });
 
   return (
     <div ref={ref}>
-      <Heading as="h2" level="h1" className={className} aria-label={text}>
-        {words.map((word, i) => {
-          const highlighted = highlight.includes(word.toLowerCase().replace(/[.,;:!?]/g, ""));
-          return (
-            <span key={`${word}-${i}`}>
-              {i > 0 && " "}
-              <Word
-                word={word}
-                range={[i / words.length, (i + 1) / words.length]}
-                progress={scrollYProgress}
-                highlighted={highlighted}
-              />
-            </span>
-          );
-        })}
+      <Heading as="h2" level="h1" className={className} aria-label={phrases.join(" ")}>
+        {phrases.map((phrase, i) => (
+          <span data-phrase key={phrase}>
+            {i > 0 && " "}
+            {phrase.split(" ").map((word, j) => {
+              const accent = highlight.includes(word.toLowerCase().replace(/[.,;:!?]/g, ""));
+              return (
+                <span data-word key={j} className={accent ? "text-royal" : undefined}>
+                  {j > 0 && " "}{word}
+                </span>
+              );
+            })}
+          </span>
+        ))}
       </Heading>
     </div>
   );

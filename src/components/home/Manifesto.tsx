@@ -21,7 +21,8 @@ export function Manifesto() {
         aria-hidden
         width={560}
         height={560}
-        className="pointer-events-none absolute -right-32 top-16 hidden w-[36rem] select-none opacity-[0.22] lg:block"
+        data-manifesto-mark
+        className="pointer-events-none absolute -right-24 top-12 w-72 select-none opacity-[0.14] md:w-96 lg:-right-32 lg:top-16 lg:w-[36rem] lg:opacity-[0.40]"
       />
 
       <Container className="relative">
@@ -31,7 +32,7 @@ export function Manifesto() {
 
         <div className="mt-10 max-w-5xl">
           <ScrollWords
-            text="A tecnologia precisa trabalhar a favor das pessoas e dos negócios."
+            phrases={["A tecnologia precisa trabalhar", "a favor das pessoas", "e dos negócios."]}
             highlight={["pessoas", "negócios"]}
             className="text-balance"
           />

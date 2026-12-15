@@ -12,7 +12,7 @@ A fonte da paleta é [src/app/globals.css](src/app/globals.css). Em alterações
 
 ## Composição
 
-- Use `Section` e `Container` para tom, largura, margens e ritmo vertical. O hero começa em `navy` e leva às demos, que alternam superfícies. O manifesto encerra a parte de apresentação dos produtos antes das seções institucionais.
+- Use `Section` e `Container` para tom, largura, margens e ritmo vertical. O hero começa em `navy` e leva ao Lab. O manifesto encerra a parte de apresentação dos produtos antes das seções institucionais.
 - Use `Heading`, `Text` e `Eyebrow` para manter a escala de Geist e Geist Mono. Separe nível semântico de tamanho visual pelos atributos `as` e `level`.
 - Use `Button` para CTAs. O primário é ciano com texto marinho. O secundário herda o tom do texto e usa contorno. Prefira um link discreto para ações contextuais.
 - Use bordas suaves com os tokens do próprio fundo. O manifesto e os diferenciais usam linhas em `border-navy/15`. No escuro, use variações como `border-mist/15`.
@@ -24,5 +24,5 @@ A fonte da paleta é [src/app/globals.css](src/app/globals.css). Em alterações
 ## Revisão de frontend
 
 - Use `frontend-design` para definir a composição e `design-taste-frontend` para revisar alinhamento, hierarquia e clareza dos caminhos da página. Use a paleta e as decisões deste arquivo como referência para a ArestIA Tech.
-- Na home, comece com o símbolo da marca e mostre as soluções com as demos existentes. Chadbot e Print3D entram junto às soluções correspondentes como exemplos em operação.
+- Na home, comece com o símbolo da marca e apresente as soluções em três cards estáticos. Mantenha as demonstrações interativas exclusivamente em `/sistemas`. Cada card e página de produto deve levar à demonstração correspondente no Lab.
 - Revise o preview em 390, 768, 1024 e 1440 px quando a mudança afetar o layout. Confira o foco dos links, a preferência por movimento reduzido e a ausência de rolagem horizontal.

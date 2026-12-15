@@ -44,7 +44,12 @@ export function PurchaseFlow() {
         <ol className="my-5 flex justify-between rounded-xl bg-navy-soft py-6 sm:my-7 sm:py-9">
           {steps.map(({ name, icon: Icon }, i) => (
             <li key={name} className="relative flex flex-1 flex-col items-center gap-3">
-              {i > 0 && <span aria-hidden className={cn("absolute -left-1/2 top-5 h-px w-full sm:top-7", progress > i ? "bg-cyan" : "bg-mist/25")} />}
+              {i > 0 && (
+                <span aria-hidden className="absolute -left-1/2 top-5 h-0.5 w-full bg-mist/25 sm:top-7">
+                  <span className={cn("block h-full origin-left bg-cyan",
+                    progress >= i ? "scale-x-100 motion-safe:transition-transform motion-safe:duration-500" : "scale-x-0")} />
+                </span>
+              )}
               <span
                 className={cn("relative z-10 grid size-10 place-items-center rounded-full border sm:size-14",
                   progress > i ? "border-cyan bg-cyan text-navy" : "border-mist/25 bg-navy text-mist",

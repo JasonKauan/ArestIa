@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-type ContainerProps = React.ComponentPropsWithoutRef<"div"> & {
+type ContainerProps = React.ComponentPropsWithRef<"div"> & {
   /** "narrow" para textos editoriais, "wide" para o padrão do site. */
   size?: "narrow" | "wide";
 };

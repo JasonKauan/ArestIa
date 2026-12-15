@@ -37,6 +37,12 @@ export const PRODUCTS = [
 
 export type ProductSlug = (typeof PRODUCTS)[number]["slug"];
 
+export const LAB_DEMOS = {
+  "llm-personalizado": "llm",
+  "chatbot-whatsapp": "chatbot",
+  erp: "erp",
+} as const satisfies Record<ProductSlug, string>;
+
 export type NavItem = {
   label: string;
   href: string;

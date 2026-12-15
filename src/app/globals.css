@@ -176,41 +176,6 @@ body {
   .terms-group li::after, .terms-group[aria-hidden] { display: none; }
 }
 
-.solution-story {
-  --preview-height: clamp(22rem, 47svh, 24rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.solution-steps, .solution-stage { grid-area: 1 / 1; min-width: 0; }
-.solution-step { min-height: 76svh; padding-top: calc(var(--preview-height) + 1.75rem); }
-.solution-step + .solution-step { border-top: 1px solid rgb(248 250 252 / 0.14); }
-
-.solution-stage {
-  position: sticky;
-  top: 4.5rem;
-  z-index: 2;
-  align-self: start;
-  display: grid;
-  min-height: var(--preview-height);
-  background: var(--color-navy);
-}
-
-@media (max-width: 1023px) {
-  .solution-step :is(a, button) { scroll-margin-top: var(--preview-height); }
-}
-
-@media (min-width: 1024px) {
-  .solution-story {
-    --preview-height: min(72svh, 32rem);
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 3rem;
-  }
-
-  .solution-stage { grid-column: 2; top: max(5.5rem, calc((100svh - var(--preview-height)) / 2)); }
-  .solution-step { display: grid; align-content: center; min-height: 76svh; padding-top: 0; }
-}
-
 .segment-spotlight { position: relative; isolation: isolate; }
 
 .segment-spotlight::after {
@@ -254,22 +219,6 @@ body {
 @keyframes segment-border-spin { to { --segment-border-angle: 360deg; } }
 @media (prefers-reduced-motion: no-preference) {
   .segment-featured::before { animation: segment-border-spin 7s linear infinite; }
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    @keyframes hero-visual-drift {
-      to {
-        translate: 0 3.5rem;
-      }
-    }
-
-    .hero-visual-drift {
-      animation: hero-visual-drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 85svh;
-    }
-  }
 }
 
 .demo-window {

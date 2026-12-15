@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ProductBenefits } from "@/components/products/ProductBenefits";
 import { ProductCTA } from "@/components/products/ProductCTA";
-import { ProductDemo } from "@/components/products/ProductDemo";
 import { ProductFAQ } from "@/components/products/ProductFAQ";
 import { ProductFeatures } from "@/components/products/ProductFeatures";
 import { ProductHero } from "@/components/products/ProductHero";
@@ -50,7 +49,6 @@ export function ProductPageView({ slug }: { slug: ProductSlug }) {
       <ProductProblem {...page.problem} />
       <ProductSteps steps={page.steps} />
       <ProductFeatures features={page.features} />
-      <ProductDemo slug={slug} title={page.demo.title} note={page.demo.note} />
       <ProductBenefits integrations={page.integrations} benefits={page.benefits} />
       <ProductFAQ faqs={page.faqs} />
       <ProductCTA slug={slug} name={product.name} demoHref={demoHref} />

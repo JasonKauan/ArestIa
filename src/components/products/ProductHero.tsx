@@ -1,3 +1,4 @@
+import { LAB_DEMOS, type ProductSlug } from "@/lib/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +10,7 @@ import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 import { ProductHeroVisual } from "./ProductHeroVisual";
 
 type ProductHeroProps = {
-  slug: string;
+  slug: ProductSlug;
   name: string;
   label: string;
   title: string;
@@ -60,7 +61,7 @@ export function ProductHero({ slug, name, label, title, description, demoHref }:
             <Button size="lg" href={demoHref}>
               Solicitar demonstração
             </Button>
-            <Button size="lg" variant="secondary" href="#demonstracao">
+            <Button size="lg" variant="secondary" href={`/sistemas#${LAB_DEMOS[slug]}`}>
               Ver demonstração
             </Button>
           </Reveal>
