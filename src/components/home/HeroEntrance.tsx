@@ -17,9 +17,9 @@ export function HeroEntrance({ children, className }: { children: ReactNode; cla
       gsap.timeline({ defaults: { ease: "power2.out" } })
         .from("[data-word]", { yPercent: 22, opacity: 0.72, duration: 0.48, stagger: 0.055 }, 0)
         .from("[data-draw=orbit]", { drawSVG: "0%", duration: 1.25 }, 0)
-        .from("[data-draw=outline]", { drawSVG: "0%", duration: 0.85 }, 0)
-        .from("[data-draw=detail]", { drawSVG: "0%", duration: 0.46, stagger: 0.035 }, 0.22)
-        .from("[data-draw=accent]", { drawSVG: "0%", duration: 0.62 }, 0.44)
+        .from("[data-draw=outline]", { opacity: 0.8, duration: 0.5 }, 0)
+        .from("[data-draw=detail]", { opacity: 0.55, duration: 0.46, stagger: 0.035 }, 0.1)
+        .from("[data-draw=accent]", { drawSVG: "35%", duration: 0.62 }, 0.22)
         .from("[data-draw=connection]", { drawSVG: "100% 100%", duration: 0.34, stagger: 0.065 }, 0.74)
         .from("[data-node]", { opacity: 0, duration: 0.28, stagger: 0.065 }, 0.94);
     });
