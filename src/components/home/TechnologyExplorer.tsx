@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BookOpenText, BrainCircuit, CodeXml, Database, Network, Workflow } from "lucide-react";
+import { BookOpenText, BrainCircuit, ChevronDown, CodeXml, Database, Network, Workflow } from "lucide-react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -43,6 +43,7 @@ const T = "stroke 0.35s, stroke-opacity 0.35s, fill 0.35s, stroke-width 0.35s";
 export function TechnologyExplorer() {
   const [active, setActive] = useState(0);
   const diagram = useRef<SVGSVGElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   useGSAP(() => {
     const media = gsap.matchMedia(diagram);
@@ -73,18 +74,33 @@ export function TechnologyExplorer() {
 
   return (
     <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
-      <ul className="lg:col-span-5">
+      <ul ref={list} className="lg:col-span-5">
         {PILLARS.map((pillar, i) => {
           const isActive = i === active;
           return (
             <Reveal key={pillar.title} inView as="li" y={12} delay={i * 0.045} className="border-t border-navy/15 last:border-b">
               <button
                 type="button"
-                aria-pressed={isActive}
+                aria-expanded={isActive}
+                onKeyDown={(event) => {
+                  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  const count = PILLARS.length;
+                  let next: number;
+                  switch (event.key) {
+                    case "ArrowDown": next = (i + 1) % count; break;
+                    case "ArrowUp": next = (i + count - 1) % count; break;
+                    case "Home": next = 0; break;
+                    case "End": next = count - 1; break;
+                    default: return;
+                  }
+                  event.preventDefault();
+                  list.current?.querySelectorAll("button")[next]?.focus();
+                  setActive(next);
+                }}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
-                className="group flex w-full items-start gap-5 py-5 text-left"
+                className="group flex w-full items-start gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
               >
                 <span
                   className={cn(
@@ -119,6 +135,7 @@ export function TechnologyExplorer() {
                     )}
                   </AnimatePresence>
                 </span>
+                <ChevronDown aria-hidden className="mt-1 size-5 shrink-0 text-royal motion-safe:transition-transform group-aria-expanded:rotate-180" />
               </button>
             </Reveal>
           );

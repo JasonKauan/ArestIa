@@ -3,6 +3,7 @@ import { TechnologyExplorer } from "@/components/home/TechnologyExplorer";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { PageTitle } from "@/components/ui/PageTitle";
 import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 import { pageMetadata } from "@/lib/seo";
 
@@ -45,11 +46,7 @@ export default function TecnologiaPage() {
             <Reveal>
               <Eyebrow>Tecnologia</Eyebrow>
             </Reveal>
-            <Reveal delay={0.1} className="mt-6">
-              <Heading as="h1" level="h1" className="text-balance">
-                Mais do que software. Inteligência aplicada.
-              </Heading>
-            </Reveal>
+            <PageTitle>Mais do que software. Inteligência aplicada.</PageTitle>
             <Reveal delay={0.2} className="mt-7">
               <Text size="lead">
                 Por trás de cada solução da ArestIA existe uma base que conecta modelos de IA,

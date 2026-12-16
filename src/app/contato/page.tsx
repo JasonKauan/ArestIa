@@ -4,7 +4,8 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { Eyebrow, Text } from "@/components/ui/Typography";
 import { CONTACT, whatsappLink } from "@/lib/constants";
 import { pageMetadata } from "@/lib/seo";
 
@@ -30,11 +31,7 @@ export default function ContatoPage() {
             <Reveal>
               <Eyebrow>Contato</Eyebrow>
             </Reveal>
-            <Reveal delay={0.1} className="mt-6">
-              <Heading as="h1" level="h1" className="text-balance">
-                Converse com a ArestIA.
-              </Heading>
-            </Reveal>
+            <PageTitle>Converse com a ArestIA.</PageTitle>
             <Reveal delay={0.2} className="mt-7">
               <Text size="lead">
                 Vamos entender os desafios do seu negócio e construir uma solução tecnológica

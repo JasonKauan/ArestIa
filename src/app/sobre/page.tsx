@@ -3,7 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
+import { ScrollWords } from "@/components/ui/ScrollWords";
 import { Section } from "@/components/ui/Section";
+import { PageTitle } from "@/components/ui/PageTitle";
 import { Eyebrow, Heading, Text } from "@/components/ui/Typography";
 import { SITE } from "@/lib/constants";
 import { DIFFERENTIALS } from "@/lib/home-content";
@@ -30,11 +32,7 @@ export default function SobrePage() {
             <Reveal>
               <Eyebrow>Sobre a {SITE.brandName}</Eyebrow>
             </Reveal>
-            <Reveal delay={0.1} className="mt-6">
-              <Heading as="h1" level="h1" className="text-balance">
-                Inteligência que constrói soluções.
-              </Heading>
-            </Reveal>
+            <PageTitle>Inteligência que constrói soluções.</PageTitle>
             <Reveal delay={0.2} className="mt-7">
               <Text size="lead">
                 A {SITE.brandName} é uma empresa brasileira de tecnologia especializada em inteligência
@@ -76,11 +74,10 @@ export default function SobrePage() {
           <Reveal inView>
             <Eyebrow>No que acreditamos</Eyebrow>
           </Reveal>
-          <Reveal inView delay={0.08} className="mt-6">
-            <Heading as="h2" level="h1" className="max-w-4xl text-balance">
-              A tecnologia precisa trabalhar a favor das pessoas e dos negócios.
-            </Heading>
-          </Reveal>
+          <ScrollWords
+            className="mt-6 max-w-4xl text-balance"
+            phrases={["A tecnologia precisa trabalhar", "a favor das pessoas", "e dos negócios."]}
+          />
           <Reveal inView delay={0.16} className="mt-8">
             <Text size="lead" className="max-w-2xl">
               Acreditamos que a tecnologia deve simplificar o complexo. Por isso, transformamos

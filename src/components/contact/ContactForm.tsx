@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { track } from "@vercel/analytics";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 import { Button } from "@/components/ui/Button";
 import {
   SOLUTION_OPTIONS,
@@ -13,6 +15,8 @@ import {
   type SolutionValue,
 } from "@/lib/contact-schema";
 import { cn } from "@/lib/utils";
+
+gsap.registerPlugin(useGSAP);
 
 type Status = "idle" | "submitting" | "success" | "error";
 type FieldErrors = Partial<Record<string, string>>;
@@ -66,6 +70,20 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
   const confirmation = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
+  const successPanel = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    if (status !== "success" || !successPanel.current) return;
+    const panel = successPanel.current;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(panel.children, {
+        y: 10, opacity: 0.65, duration: 0.35, stagger: 0.06,
+        ease: "power2.out", clearProps: "transform,opacity",
+      });
+    });
+    return () => media.revert();
+  }, { dependencies: [status], revertOnUpdate: true });
 
   useEffect(() => {
     if (status === "success") confirmation.current?.focus();
@@ -135,7 +153,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
 
   if (status === "success") {
     return (
-      <div className="flex min-h-[26rem] flex-col items-start justify-center gap-5">
+      <div ref={successPanel} className="flex min-h-[26rem] flex-col items-start justify-center gap-5">
         <span className="flex size-12 items-center justify-center rounded-full bg-navy">
           <Check className="size-6 text-cyan" aria-hidden />
         </span>
@@ -288,7 +306,7 @@ export function ContactForm({ whatsappHref, email }: ContactFormProps) {
       <Button type="submit" size="lg" disabled={status === "submitting"} className="w-full sm:w-auto">
         {status === "submitting" ? (
           <>
-            <LoaderCircle className="size-4 animate-spin" aria-hidden />
+            <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden />
             Enviando
           </>
         ) : (

@@ -9,7 +9,7 @@ import { AssistantDemo } from "@/components/home/demos/AssistantDemo";
 import { DashboardDemo } from "@/components/home/demos/DashboardDemo";
 import { WhatsAppDemo } from "@/components/home/demos/WhatsAppDemo";
 import { Button } from "@/components/ui/Button";
-import { DEMO_HREF } from "@/lib/navigation";
+import { DEMO_HREF, LAB_DEMOS, PRODUCTS } from "@/lib/navigation";
 import { PurchaseFlow } from "./PurchaseFlow";
 
 gsap.registerPlugin(useGSAP);
@@ -29,6 +29,8 @@ function subscribe(notify: () => void) {
 export function Lab() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const active = demos.find(({ id }) => "#" + id === hash) ?? demos[0];
+  const product = PRODUCTS.find(({ slug }) => LAB_DEMOS[slug] === active.id);
+  const contactHref = product ? `${DEMO_HREF}&solucao=${product.slug}` : DEMO_HREF;
 
   const root = useRef<HTMLDivElement>(null);
 
@@ -53,10 +55,30 @@ export function Lab() {
   return (
     <div ref={root} className="grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-12 xl:gap-20">
       <nav aria-label="Demonstrações de sistemas" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-0 lg:border-t lg:border-mist/15">
-        {demos.map(({ id, label, task, icon: Icon }) => (
+        {demos.map(({ id, label, task, icon: Icon }, index) => (
           <a key={id} href={"#" + id} aria-current={active.id === id ? "true" : undefined}
             aria-controls="demo"
-            className="group relative flex min-h-12 items-center gap-2 rounded-xl border border-mist/15 bg-navy/60 px-2 py-2 text-mist/80 transition-colors hover:bg-mist/5 hover:text-mist aria-current:border-cyan aria-current:bg-cyan/10 aria-current:text-cyan lg:gap-4 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:px-4 lg:py-5">
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              const nav = event.currentTarget.parentElement;
+              if (!nav) return;
+              const columns = getComputedStyle(nav).gridTemplateColumns.split(" ").length;
+              let next: number;
+              switch (event.key) {
+                case "Home": next = 0; break;
+                case "End": next = demos.length - 1; break;
+                case "ArrowLeft": next = index - 1; break;
+                case "ArrowRight": next = index + 1; break;
+                case "ArrowUp": next = index - columns; break;
+                case "ArrowDown": next = index + columns; break;
+                default: return;
+              }
+              const link = nav.querySelectorAll("a")[next];
+              if (!link) return;
+              event.preventDefault();
+              link.focus();
+            }}
+            className="group relative flex min-h-12 items-center gap-2 rounded-xl border border-mist/15 bg-navy/60 px-2 py-2 text-mist/80 transition-colors hover:bg-mist/5 hover:text-mist focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan aria-current:border-cyan aria-current:bg-cyan/10 aria-current:text-cyan lg:gap-4 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:px-4 lg:py-5">
             {active.id === id && (
               <motion.span aria-hidden layoutId="lab-indicator" initial={false}
                 transition={{ type: "spring", stiffness: 420, damping: 36 }}
@@ -77,7 +99,7 @@ export function Lab() {
       </section>
       <div data-contact className="flex flex-wrap items-center justify-between gap-4 border-t border-mist/15 pt-6 lg:col-span-2">
         <p className="text-xl font-medium tracking-tight sm:text-2xl">Como isso funcionaria na sua empresa?</p>
-        <Button href={DEMO_HREF} variant="secondary" className="w-full sm:w-auto">
+        <Button href={contactHref} variant="secondary" className="w-full sm:w-auto">
           Solicitar demonstração <ArrowUpRight className="size-4" aria-hidden />
         </Button>
       </div>
